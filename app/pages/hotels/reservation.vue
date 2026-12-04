@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useBookingsStore } from '~/stores/bookings'
 import { useHotelsStore } from '~/stores/hotels'
-import { bookingKey, cancelText, checkoutKey, formatDate, nightsBetween, rememberBooking, toBooking } from '~/utils/booking'
+import { bookingKey, cancelText, checkoutKey, formatDate, nightsBetween, rememberBooking } from '~/utils/booking'
 import type { Booking } from '~/utils/booking'
 import { formatPrice } from '~/utils/liteapi'
 
@@ -8,6 +9,7 @@ useHead({ title: 'Hotel Reservation' })
 
 const route = useRoute()
 const store = useHotelsStore()
+const bookings = useBookingsStore()
 const { user } = useAuth()
 
 const pid = String(route.query.pid ?? '')
@@ -55,11 +57,13 @@ async function run() {
             const raw = sessionStorage.getItem(checkoutKey(pid))
             if (!raw) throw new Error('Your checkout details were lost.')
             const info = JSON.parse(raw)
-            const res = await $fetch('/api/book', {
-                method: 'POST',
-                body: { prebookId: pid, transactionId: tid, holder: info.holder, adults: info.adults, remarks: info.remarks },
+            const b = await bookings.bookHotel({
+                prebookId: pid,
+                transactionId: tid,
+                holder: info.holder,
+                adults: info.adults,
+                remarks: info.remarks,
             })
-            const b = toBooking(res)
             if (!b.bookingId) throw new Error('The booking was not confirmed.')
             b.hotelId ||= info.hotelId
             booking.value = b
@@ -87,7 +91,7 @@ onMounted(run)
 
         <section v-else-if="status === 'error'" class="rounded-md bg-white p-4 md:p-6">
             <h1 class="text-h4">We could not confirm your booking</h1>
-            <p class="mt-3 break-words text-body-s text-error-light md:text-body-m">{{ error }}</p>
+            <p class="mt-3 wrap-break-word text-body-s text-error-light md:text-body-m">{{ error }}</p>
             <p v-if="tid" class="mt-3 break-all text-body-xs md:text-body-s">
                 If you were charged, contact EasySet24 with this payment reference:
                 <b>{{ tid }}</b>
@@ -112,7 +116,7 @@ onMounted(run)
                     booking.status
                     || 'Received' }}</span>
             </h1>
-            <p class="mt-1 break-words text-body-s md:text-body-m">
+            <p class="mt-1 wrap-break-word text-body-s md:text-body-m">
                 Contact EasySet24 If You Need To Change In Basic Information With
                 <b>{{ booking.bookingId }}</b> Booking Number.
             </p>
@@ -124,12 +128,12 @@ onMounted(run)
                     <div class="absolute inset-0 bg-linear-to-b from-white/50 via-transparent to-black/80" />
 
                     <div class="absolute left-3 right-3 top-3 sm:left-5 sm:right-5 sm:top-5">
-                        <h2 class="break-words text-h5 sm:text-h4">Booking No. {{ booking.bookingId }} Details</h2>
+                        <h2 class="wrap-break-word text-h5 sm:text-h4">Booking No. {{ booking.bookingId }} Details</h2>
                         <p class="mt-1 text-body-xs sm:mt-2 sm:text-body-m">Check Your Information Here !</p>
                     </div>
 
                     <div class="absolute inset-x-3 bottom-3 text-white sm:inset-x-5">
-                        <h3 class="break-words text-h6 sm:text-h5">{{ booking.hotelName || hotel?.name }}</h3>
+                        <h3 class="wrap-break-word text-h6 sm:text-h5">{{ booking.hotelName || hotel?.name }}</h3>
                         <div class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
                             <p v-if="booking.confirmationCode" class="break-all text-body-xs sm:text-body-m">
                                 Hotel Confirmation Code: <b>{{ booking.confirmationCode }}</b>
@@ -146,7 +150,7 @@ onMounted(run)
                             <Icon v-if="c.icon" :name="c.icon" size="16" class="shrink-0" />
                             {{ c.label }}
                         </p>
-                        <p class="mt-1 break-words text-body-s">{{ c.value }}</p>
+                        <p class="mt-1 wrap-break-word text-body-s">{{ c.value }}</p>
                     </div>
                 </div>
 
@@ -171,7 +175,7 @@ onMounted(run)
                 <div
                     class="mt-5 flex flex-col gap-2 px-2 text-body-s sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:text-body-m md:mt-8">
                     <p class="font-bold">Adults {{ booking.adults }}, Children {{ booking.children }}</p>
-                    <p class="break-words"><b>Guest</b> <span class="ml-1">{{ booking.holder }}</span></p>
+                    <p class="wrap-break-word"><b>Guest</b> <span class="ml-1">{{ booking.holder }}</span></p>
                     <p v-if="booking.price !== undefined"><b>Total Paid</b>
                         <span class="ml-1">{{ formatPrice(booking.price) }}</span>
                     </p>
@@ -185,7 +189,7 @@ onMounted(run)
                     {{ cancelText(booking) }}
                 </p>
                 <p v-for="r in booking.hotelRemarks" :key="r"
-                    class="mt-3 max-w-280 break-words text-body-s md:text-body-m">{{ r }}</p>
+                    class="mt-3 max-w-280 wrap-break-word text-body-s md:text-body-m">{{ r }}</p>
             </div>
         </section>
     </div>

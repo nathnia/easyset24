@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { cancelText, formatDate, getRememberedBookings, nightsBetween, toBooking, toCancelInfo } from '~/utils/booking'
+import { useBookingsStore } from '~/stores/bookings'
+import { cancelText, formatDate, getRememberedBookings, nightsBetween } from '~/utils/booking'
 import type { Booking } from '~/utils/booking'
 import { formatPrice } from '~/utils/liteapi'
 import { formatFlightPrice } from '~/utils/flights'
-import { flightStatusLabel, getRememberedFlights, toFlightBooking, toFlightCancel, toFlightQuote } from '~/utils/flightBooking'
+import { flightStatusLabel, getRememberedFlights } from '~/utils/flightBooking'
 import type { FlightBooking, FlightQuote } from '~/utils/flightBooking'
 
 definePageMeta({ layout: 'checkout' })
@@ -33,6 +34,7 @@ interface FlightItem {
 }
 
 const { user } = useAuth()
+const bookings = useBookingsStore()
 const items = ref<Item[]>([])
 const flights = ref<FlightItem[]>([])
 const loading = ref(true)
@@ -48,10 +50,6 @@ const errText = (e: unknown, fallback: string) => {
 }
 const isCancelled = (b: Booking) => /^cancel/i.test(b.status)
 
-async function fetchBooking(id: string) {
-    return toBooking(await $fetch('/api/booking', { query: { id } }))
-}
-
 onMounted(async () => {
     const email = user.value?.email ?? ''
     const [hotelItems, flightItems] = await Promise.all([
@@ -59,7 +57,7 @@ onMounted(async () => {
             getRememberedBookings(email).map(async (id): Promise<Item> => {
                 const base = { id, confirming: false, cancelling: false, cancelError: '' }
                 try {
-                    return { ...base, booking: await fetchBooking(id), error: '' }
+                    return { ...base, booking: await bookings.getHotelBooking(id), error: '' }
                 } catch (e) {
                     return { ...base, booking: null, error: errText(e, 'Could not load this booking.') }
                 }
@@ -69,7 +67,7 @@ onMounted(async () => {
             getRememberedFlights(email).map(async (id): Promise<FlightItem> => {
                 const base = { id, quoting: false, confirming: false, cancelling: false, cancelError: '', quote: null, result: null }
                 try {
-                    return { ...base, booking: await fetchFlight(id), error: '' }
+                    return { ...base, booking: await bookings.getFlightBooking(id), error: '' }
                 } catch (e) {
                     return { ...base, booking: null, error: flightErr(e, 'Could not load this booking.') }
                 }
@@ -82,7 +80,6 @@ onMounted(async () => {
 })
 
 const flightErr = (e: unknown, fallback: string) => (e as ApiError | null)?.data?.data?.description || errText(e, fallback)
-const fetchFlight = async (id: string) => toFlightBooking(await $fetch('/api/flight-booking', { query: { id } }))
 const flightCancelled = (b: FlightBooking) => /^cancel/i.test(b.status)
 const money = (n: number, c: string) => formatFlightPrice(n, c)
 
@@ -90,7 +87,7 @@ async function startFlightCancel(f: FlightItem) {
     f.quoting = true
     f.cancelError = ''
     try {
-        f.quote = toFlightQuote(await $fetch('/api/flight-cancel', { query: { id: f.id } }))
+        f.quote = await bookings.quoteFlightCancel(f.id)
         f.confirming = true
     } catch (e) {
         f.cancelError = flightErr(e, 'Could not get the cancellation quote.')
@@ -103,8 +100,8 @@ async function confirmFlightCancel(f: FlightItem) {
     f.cancelling = true
     f.cancelError = ''
     try {
-        f.result = toFlightCancel(await $fetch('/api/flight-cancel', { method: 'POST', body: { id: f.id } }))
-        f.booking = await fetchFlight(f.id)
+        f.result = await bookings.cancelFlight(f.id)
+        f.booking = await bookings.getFlightBooking(f.id)
         f.confirming = false
     } catch (e) {
         f.cancelError = flightErr(e, 'Could not cancel this booking.')
@@ -151,11 +148,10 @@ async function cancel(item: Item) {
     item.cancelling = true
     item.cancelError = ''
     try {
-        const res = await $fetch('/api/booking', { method: 'PUT', body: { id: item.id } })
-        const { fee, refund } = toCancelInfo(res)
+        const { fee, refund } = await bookings.cancelHotelBooking(item.id)
         item.fee = fee
         item.refund = refund
-        item.booking = await fetchBooking(item.id)
+        item.booking = await bookings.getHotelBooking(item.id)
         item.confirming = false
     } catch (e) {
         item.cancelError = errText(e, 'Could not cancel this booking.')
@@ -198,8 +194,8 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                             <template v-else>
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <h2 class="break-words text-label-m">{{ item.booking.hotelName || 'Hotel booking' }}</h2>
-                                        <p class="mt-1 break-words text-caption-s text-gray-500">Booking No. {{
+                                        <h2 class="wrap-break-word text-label-m">{{ item.booking.hotelName || 'Hotel booking' }}</h2>
+                                        <p class="mt-1 wrap-break-word text-caption-s text-gray-500">Booking No. {{
                                             item.booking.bookingId
                                         }}</p>
                                     </div>
@@ -216,15 +212,15 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                 <dl class="mt-4 grid grid-cols-2 gap-3 text-body-xs sm:grid-cols-4 sm:gap-4">
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Check-In</dt>
-                                        <dd class="break-words">{{ formatDate(item.booking.checkin) }}</dd>
+                                        <dd class="wrap-break-word">{{ formatDate(item.booking.checkin) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Check-Out</dt>
-                                        <dd class="break-words">{{ formatDate(item.booking.checkout) }}</dd>
+                                        <dd class="wrap-break-word">{{ formatDate(item.booking.checkout) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Stay</dt>
-                                        <dd class="break-words">
+                                        <dd class="wrap-break-word">
                                             {{ nights(item.booking) }} {{ nights(item.booking) === 1 ? 'night' :
                                                 'nights'
                                             }},
@@ -233,13 +229,13 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Total</dt>
-                                        <dd class="break-words">{{ item.booking.price !== undefined ? formatPrice(item.booking.price) : '-'
+                                        <dd class="wrap-break-word">{{ item.booking.price !== undefined ? formatPrice(item.booking.price) : '-'
                                         }}
                                         </dd>
                                     </div>
                                 </dl>
 
-                                <p v-if="item.booking.roomName" class="mt-3 break-words text-body-xs text-gray-500">
+                                <p v-if="item.booking.roomName" class="mt-3 wrap-break-word text-body-xs text-gray-500">
                                     {{ [item.booking.roomName, item.booking.board].filter(Boolean).join(' | ') }}
                                 </p>
 
@@ -303,8 +299,8 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                             <template v-else>
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <h2 class="break-words text-label-m">{{ f.booking.route || 'Flight booking' }}</h2>
-                                        <p class="mt-1 break-words text-caption-s text-gray-500">Booking No. {{ f.booking.bookingId
+                                        <h2 class="wrap-break-word text-label-m">{{ f.booking.route || 'Flight booking' }}</h2>
+                                        <p class="mt-1 wrap-break-word text-caption-s text-gray-500">Booking No. {{ f.booking.bookingId
                                         }}
                                             <template v-if="f.booking.pnr"> | Airline Reference {{ f.booking.pnr
                                             }}</template>
@@ -319,23 +315,23 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                 <dl class="mt-4 grid grid-cols-2 gap-3 text-body-xs sm:grid-cols-4 sm:gap-4">
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Departure</dt>
-                                        <dd class="break-words">{{ f.booking.departDate || '-' }}</dd>
+                                        <dd class="wrap-break-word">{{ f.booking.departDate || '-' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Return</dt>
-                                        <dd class="break-words">{{ f.booking.returnDate || 'One way' }}</dd>
+                                        <dd class="wrap-break-word">{{ f.booking.returnDate || 'One way' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Passengers</dt>
-                                        <dd class="break-words">{{ paxText(f.booking) }}</dd>
+                                        <dd class="wrap-break-word">{{ paxText(f.booking) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Total</dt>
-                                        <dd class="break-words">{{ totalText(f.booking) }}</dd>
+                                        <dd class="wrap-break-word">{{ totalText(f.booking) }}</dd>
                                     </div>
                                 </dl>
 
-                                <p v-if="f.booking.segments.length" class="mt-3 break-words text-body-xs text-gray-500">
+                                <p v-if="f.booking.segments.length" class="mt-3 wrap-break-word text-body-xs text-gray-500">
                                     {{ segmentsText(f.booking) }}
                                 </p>
 

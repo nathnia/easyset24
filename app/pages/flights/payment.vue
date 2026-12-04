@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { useBookingsStore } from '~/stores/bookings'
 import { useFlightsStore } from '~/stores/flights'
 import { formatFlightDate, formatFlightPrice, formatMinutes } from '~/utils/flights'
 import type { DetailLeg } from '~/utils/flights'
 import { flightImage, onFlightImgError } from '~/utils/flightImage'
-import { toFlightPrebook } from '~/utils/flightBooking'
 import type { FlightPrebook } from '~/utils/flightBooking'
 import { loadSdk, styleSdkPayButton } from '~/utils/liteapiSdk'
 
@@ -13,6 +13,7 @@ definePageMeta({ layout: 'checkout' })
 const route = useRoute()
 const config = useRuntimeConfig()
 const flightStore = useFlightsStore()
+const bookings = useBookingsStore()
 const { user } = useAuth()
 const { detail, detailLoading, detailError } = storeToRefs(flightStore)
 
@@ -186,18 +187,14 @@ async function continueToPayment() {
     })
     submitting.value = true
     try {
-        const res = await $fetch('/api/flight-prebook', {
-            method: 'POST',
-            body: {
-                offerId: offerId.value,
-                contact: {
-                    firstName: form.first!.trim(), middleName: form.middle!.trim(), lastName: form.last!.trim(),
-                    email: form.email!.trim(), phoneCountryCode: form.code!.trim(), phoneNumber: form.phone!.trim(),
-                },
-                passengers,
+        const p = await bookings.prebookFlight({
+            offerId: offerId.value,
+            contact: {
+                firstName: form.first!.trim(), middleName: form.middle!.trim(), lastName: form.last!.trim(),
+                email: form.email!.trim(), phoneCountryCode: form.code!.trim(), phoneNumber: form.phone!.trim(),
             },
+            passengers,
         })
-        const p = toFlightPrebook(res)
         if (!p.prebookId || !p.transactionId || !p.secretKey) throw new Error('Checkout could not be started.')
         prebook.value = p
         await nextTick()

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useAirportsStore } from '~/stores/airports'
-import { flightBookingKey, flightStatusLabel, rememberFlight, toFlightBooking } from '~/utils/flightBooking'
+import { useBookingsStore } from '~/stores/bookings'
+import { flightBookingKey, flightStatusLabel, rememberFlight } from '~/utils/flightBooking'
 import type { FlightBooking } from '~/utils/flightBooking'
 
 useHead({ title: 'Digital Ticket' })
 
 const route = useRoute()
 const airports = useAirportsStore()
+const bookings = useBookingsStore()
 const { user } = useAuth()
 
 const pid = String(route.query.pid ?? '')
@@ -53,8 +55,7 @@ async function run() {
         if (saved) {
             booking.value = JSON.parse(saved)
         } else {
-            const res = await $fetch('/api/flight-book', { method: 'POST', body: { prebookId: pid, transactionId: tid } })
-            const b = toFlightBooking(res)
+            const b = await bookings.bookFlight(pid, tid)
             if (!b.bookingId) throw new Error('The booking was not confirmed.')
             booking.value = b
             sessionStorage.setItem(flightBookingKey(pid), JSON.stringify(b))
@@ -88,8 +89,8 @@ const terms = [
 
         <section v-else-if="status === 'error'" class="rounded-md bg-white p-4 md:p-6">
             <h1 class="text-h5 sm:text-h4">We could not confirm your booking</h1>
-            <p class="mt-3 break-words text-body-m text-error-light">{{ error }}</p>
-            <p v-if="tid" class="mt-3 break-words text-body-s">
+            <p class="mt-3 wrap-break-word text-body-m text-error-light">{{ error }}</p>
+            <p v-if="tid" class="mt-3 wrap-break-word text-body-s">
                 If you were charged, contact EasySet24 with this payment reference:
                 <b>{{ tid }}</b>
             </p>
@@ -109,7 +110,7 @@ const terms = [
         <section v-else-if="booking" class="bg-white px-4 py-6 sm:px-8 sm:py-12">
             <h1 class="text-h4 sm:text-h3">Digital Ticket</h1>
             <p class="mt-3 text-label-m">It Is Not Necessary To Print Your Ticket</p>
-            <p class="mt-2 break-words text-body-s sm:text-body-m">
+            <p class="mt-2 wrap-break-word text-body-s sm:text-body-m">
                 Booking Number <b>{{ booking.bookingId }}</b>
                 <template v-if="booking.pnr"> - Airline Reference <b>{{ booking.pnr }}</b></template>
                 <template v-if="booking.status"> - <span class="text-primary-500">{{ flightStatusLabel(booking.status)
@@ -149,16 +150,16 @@ const terms = [
                                             <p class="text-caption-s text-gray-500">From</p>
                                             <p class="mt-1 text-label-m text-primary-500">{{ s.from.time }}</p>
                                             <p class="text-label-m text-success-dark">{{ s.from.date }}</p>
-                                            <p class="mt-2 break-words text-label-m">{{ s.from.city }}</p>
-                                            <p class="mt-1 break-words text-body-xs text-gray-500">{{ s.from.airport }}
+                                            <p class="mt-2 wrap-break-word text-label-m">{{ s.from.city }}</p>
+                                            <p class="mt-1 wrap-break-word text-body-xs text-gray-500">{{ s.from.airport }}
                                             </p>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-caption-s text-gray-500">To</p>
                                             <p class="mt-1 text-label-m text-primary-500">{{ s.to.time }}</p>
                                             <p class="text-label-m text-success-dark">{{ s.to.date }}</p>
-                                            <p class="mt-2 break-words text-label-m">{{ s.to.city }}</p>
-                                            <p class="mt-1 break-words text-body-xs text-gray-500">{{ s.to.airport }}
+                                            <p class="mt-2 wrap-break-word text-label-m">{{ s.to.city }}</p>
+                                            <p class="mt-1 wrap-break-word text-body-xs text-gray-500">{{ s.to.airport }}
                                             </p>
                                         </div>
                                     </div>
@@ -174,7 +175,7 @@ const terms = [
                                 <div class="min-w-0 flex-1">
                                     <p class="text-label-m">One Stop - {{ layovers[i]!.duration }}</p>
                                     <p class="mt-1 text-body-xs">{{ layovers[i]!.title }}</p>
-                                    <p class="mt-1 break-words text-body-xxs text-primary-500">{{ layovers[i]!.airport
+                                    <p class="mt-1 wrap-break-word text-body-xxs text-primary-500">{{ layovers[i]!.airport
                                         }}</p>
                                 </div>
                             </div>

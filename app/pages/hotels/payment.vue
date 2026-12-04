@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useBookingsStore } from '~/stores/bookings'
 import { useHotelsStore } from '~/stores/hotels'
 import { formatPrice, stayFromQuery } from '~/utils/liteapi'
-import { cancelText, checkoutKey, formatDate, toPrebook } from '~/utils/booking'
+import { cancelText, checkoutKey, formatDate } from '~/utils/booking'
 import type { Prebook } from '~/utils/booking'
 import { loadSdk, styleSdkPayButton } from '~/utils/liteapiSdk'
 
@@ -10,6 +11,7 @@ useHead({ title: 'Payment Details' })
 const route = useRoute()
 const config = useRuntimeConfig()
 const store = useHotelsStore()
+const bookings = useBookingsStore()
 const { user } = useAuth()
 const { detail } = storeToRefs(store)
 
@@ -114,8 +116,7 @@ onMounted(async () => {
     if (detail.value?.id !== hotelId.value) store.fetchHotel(hotelId.value)
 
     try {
-        const res = await $fetch('/api/prebook', { method: 'POST', body: { offerId: offerId.value } })
-        const p = toPrebook(res)
+        const p = await bookings.prebookHotel(offerId.value)
         if (!p.prebookId || !p.transactionId || !p.secretKey) throw new Error('Checkout could not be started.')
         prebook.value = p
     } catch (e: any) {
@@ -241,9 +242,9 @@ onMounted(async () => {
                         <p class="mb-2 text-label-m">Full Name</p>
                         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             <div v-for="n in nameFields" :key="n.key" :class="{
-                                'order-1 sm:order-none': n.key === 'first',
-                                'order-2 sm:order-none': n.key === 'last',
-                                'order-3 col-span-2 sm:order-none sm:col-span-1': n.key === 'middle',
+                                'order-1 sm:order-0': n.key === 'first',
+                                'order-2 sm:order-0': n.key === 'last',
+                                'order-3 col-span-2 sm:order-0 sm:col-span-1': n.key === 'middle',
                             }">
                                 <label class="relative block">
                                     <input v-model="form[n.key]" type="text" placeholder=" " :class="fieldCls(n.key)"
