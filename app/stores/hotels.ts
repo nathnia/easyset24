@@ -57,7 +57,7 @@ export const useHotelsStore = defineStore("hotels", {
     roomsLoading: false,
     roomsError: "",
     roomsKey: "",
-    // counters to ignore answers of older requests (in state, so SSR requests do not share them)
+    
     listRun: 0,
     reviewsRun: 0,
   }),
@@ -97,11 +97,11 @@ export const useHotelsStore = defineStore("hotels", {
             body,
           });
         } catch {
-          // retry once
+          
         }
       }
 
-      if (list !== this.listRun) return; // a newer search replaced these hotels
+      if (list !== this.listRun) return; 
 
       if (!res) {
         for (const id of ids) this.prices[id] = "error";
@@ -136,10 +136,7 @@ export const useHotelsStore = defineStore("hotels", {
         if (run !== this.listRun) return;
         this.items = [];
         this.hasMore = false;
-        this.error =
-          e?.data?.statusMessage ||
-          e?.statusMessage ||
-          "Failed to load hotels.";
+        this.error = errorMessage(e, "Failed to load hotels.");
       } finally {
         if (run === this.listRun) this.loading = false;
       }
@@ -169,8 +166,7 @@ export const useHotelsStore = defineStore("hotels", {
         });
         this.detail = toHotelDetail(res.data);
       } catch (e: any) {
-        this.detailError =
-          e?.data?.statusMessage || e?.statusMessage || "Failed to load hotel.";
+        this.detailError = errorMessage(e, "Failed to load hotel.");
       } finally {
         this.detailLoading = false;
       }
@@ -198,8 +194,7 @@ export const useHotelsStore = defineStore("hotels", {
         this.rooms = toRoomOffers(res, roomsById);
       } catch (e: any) {
         if (this.roomsKey !== key) return;
-        this.roomsError =
-          e?.data?.statusMessage || e?.statusMessage || "Failed to load rooms.";
+        this.roomsError = errorMessage(e, "Failed to load rooms.");
       } finally {
         if (this.roomsKey === key) this.roomsLoading = false;
       }
@@ -236,7 +231,7 @@ export const useHotelsStore = defineStore("hotels", {
             ...this.facilityQuery(),
           },
         });
-        if (run !== this.listRun) return; // search changed while loading more
+        if (run !== this.listRun) return; 
         this.items = [...this.items, ...res.data.map(slim)];
         this.hasMore = res.data.length === LIMIT;
       } catch {

@@ -1,4 +1,4 @@
-// POST /rates/prebook: lock an offer and get the payment SDK keys
+
 import { liteapi, BOOK_URL } from "../utils/liteapi-proxy";
 
 export default defineEventHandler(async (event) => {

@@ -1,11 +1,8 @@
 import { liteapi } from "../utils/liteapi-proxy";
-import { DATE } from "../utils/validate";
+import { DATE, bad } from "../utils/validate";
 
 const IATA = /^[A-Za-z]{3}$/;
 const CABINS = ["ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST"];
-
-const bad = (message: string) =>
-  createError({ statusCode: 400, statusMessage: message });
 
 export default defineEventHandler(async (event) => {
   const b = (await readBody(event)) ?? {};

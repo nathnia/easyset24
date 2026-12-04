@@ -1,11 +1,9 @@
 import { requireUser } from "../utils/auth";
 import { liteapi } from "../utils/liteapi-proxy";
+import { bookingId } from "../utils/validate";
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler((event) => {
   requireUser(event);
-  const id = String(getQuery(event).id ?? "");
-  if (!/^[\w-]{3,64}$/.test(id)) {
-    throw createError({ statusCode: 400, statusMessage: "Invalid booking id" });
-  }
+  const id = bookingId(getQuery(event).id);
   return liteapi(event, `/flights/bookings/${id}/cancellations`);
 });

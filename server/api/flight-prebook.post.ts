@@ -1,10 +1,8 @@
 import { liteapi } from "../utils/liteapi-proxy";
-import { DATE, text } from "../utils/validate";
+import { DATE, bad, text } from "../utils/validate";
 
 const digits = (v: unknown, max: number) =>
   text(v, 40).replace(/\D/g, "").slice(0, max);
-const bad = (message: string) =>
-  createError({ statusCode: 400, statusMessage: message });
 const ISO2 = /^[A-Za-z]{2}$/;
 
 export default defineEventHandler(async (event) => {

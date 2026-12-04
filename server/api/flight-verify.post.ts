@@ -1,4 +1,4 @@
-// POST /flights/verify: confirm an offer is still available + latest price
+
 import { liteapi } from "../utils/liteapi-proxy";
 
 export default defineEventHandler(async (event) => {
