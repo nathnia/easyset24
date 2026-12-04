@@ -15,7 +15,7 @@ const show = ref(false)
         <label :for="id" class="text-body-xs" :class="error ? 'text-error-light' : ''">{{ label }}</label>
         <div class="relative mt-1">
             <input :id="id" v-model="model" :type="show ? 'text' : 'password'" :placeholder="placeholder"
-                class="w-full rounded-sm border bg-white py-2.5 pl-3 pr-10 text-body-xs outline-none placeholder:text-gray-400"
+                class="w-full rounded-sm border bg-white py-2.5 pl-3 pr-10 text-body-xs outline-none placeholder:text-gray-400 max-sm:text-base"
                 :class="error ? 'border-error-light text-error-light' : 'border-gray-300 focus:border-primary-400'" />
             <Icon v-if="error" name="icon-park-outline:attention" size="18"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-error-light" />

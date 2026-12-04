@@ -14,7 +14,7 @@ const typeOptions = [
 </script>
 
 <template>
-    <main class="bg-white py-12">
+    <div class="bg-white py-12">
         <div class="page-container">
             <form
                 class="mx-auto grid w-full max-w-254 grid-cols-1 md:w-[70vw] md:min-w-160 gap-6 rounded-md border border-gray-300 bg-background p-6 md:grid-cols-2"
@@ -53,5 +53,5 @@ const typeOptions = [
                 </div>
             </form>
         </div>
-    </main>
+    </div>
 </template>

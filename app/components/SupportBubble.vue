@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div class="fixed bottom-4 right-4 z-50 md:bottom-6 md:right-6 flex flex-col items-end">
         <Transition mode="out-in" enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
             enter-from-class="translate-y-3 scale-95 opacity-0" enter-to-class="translate-y-0 scale-100 opacity-100"
             leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
             </button>
 
             <section v-else-if="mode === 'open'" key="open" role="dialog" aria-label="Chat with customer service"
-                class="flex h-112 w-80 origin-bottom-right flex-col overflow-hidden rounded-md bg-white shadow-xl max-sm:w-[calc(100vw-3rem)]">
+                class="flex h-112 max-h-[calc(100dvh-2rem)] w-80 origin-bottom-right flex-col overflow-hidden rounded-md bg-white shadow-xl max-sm:w-[calc(100vw-2rem)]">
                 <header class="flex items-center justify-between bg-primary-600 px-3 py-3 text-white">
                     <button type="button" aria-label="Minimize chat" @click="closeChat">
                         <Icon name="icon-park-outline:down" size="18" />

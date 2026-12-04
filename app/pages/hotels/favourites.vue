@@ -12,7 +12,7 @@ const fav = useFavouritesStore()
                 No favourites yet. Tap the heart on a hotel to save it here.
             </p>
             <div v-else class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <HotelCard v-for="h in fav.hotels" :key="h.id" :hotel="h.card" compact :to="`/hotels/${h.id}`" />
+                <HotelCardCompact v-for="h in fav.hotels" :key="h.id" :hotel="h.card" :to="`/hotels/${h.id}`" />
             </div>
         </section>
 

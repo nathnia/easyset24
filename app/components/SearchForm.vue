@@ -50,7 +50,7 @@ if (props.type === 'hotel') {
     }, { server: false })
 }
 
-// Flights: everything is kept in the URL (from, to, dates, passengers, cabin)
+
 const fq = flightQueryFromRoute(useRoute().query)
 const fromCode = ref(fq.from)
 const toCode = ref(fq.to)
@@ -70,7 +70,7 @@ const checkin = ref(stay.checkin)
 const checkout = ref(stay.checkout)
 const adults = ref(stay.adults)
 const today = new Date().toISOString().slice(0, 10)
-const maxDate = addDays(330) // flights can be searched up to 11 months ahead
+const maxDate = addDays(330) 
 
 function search() {
     if (props.type === 'hotel') {
@@ -106,7 +106,7 @@ function search() {
     }
 }
 
-// display only: "2026-12-18" -> "18 Dec 2026"
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 function fmt(iso: string) {
     const [y, m, d] = (iso || '').split('-')
@@ -116,8 +116,8 @@ function openPicker(e: Event) {
     (e.target as HTMLInputElement).showPicker?.()
 }
 
-// same look as the home hero search: one bar, cells split by dividers
-const cell = 'relative flex items-center gap-4 border-b border-gray-300 px-4 py-3 text-caption-s md:border-b-0'
+
+const cell = 'relative flex min-w-0 items-center gap-3 border-b border-gray-300 px-3 py-3 text-caption-s sm:gap-4 sm:px-4 md:border-b-0'
 const divider = 'md:border-r'
 const selectBase = 'appearance-none bg-transparent text-caption-s outline-none'
 const select = `w-full ${selectBase}`
@@ -130,7 +130,7 @@ const select = `w-full ${selectBase}`
 
         <form class="mt-8 flex flex-col overflow-hidden rounded-sm border border-gray-300 bg-white md:flex-row"
             @submit.prevent="search">
-            <div :class="[cell, divider, 'md:flex-2']">
+            <div :class="[cell, divider, 'md:flex-2', type === 'flight' ? 'gap-2 sm:gap-4' : '']">
                 <Icon :name="c.icon" size="24" class="shrink-0 text-primary-400" />
                 <template v-if="type === 'flight'">
                     <AirportInput v-model="fromCode" label="From airport" placeholder="From" />
@@ -155,26 +155,30 @@ const select = `w-full ${selectBase}`
 
             <div :class="[cell, divider, 'md:flex-[2.6]']">
                 <Icon name="icon-park-outline:people-plus" size="24" class="shrink-0 text-primary-400" />
-                <select v-if="type === 'hotel'" v-model.number="adults" aria-label="Adults" :class="[select, 'w-28']">
-                    <option v-for="n in 6" :key="n" :value="n">{{ n }} {{ n === 1 ? 'Adult' : 'Adults' }}</option>
-                </select>
-                <template v-else>
-                    <select v-model.number="flightAdults" aria-label="Adults" :class="[selectBase, 'w-18 shrink-0']">
-                        <option v-for="n in 9" :key="n" :value="n">{{ n }} {{ n === 1 ? 'Adult' : 'Adults' }}
+                <div v-if="type === 'hotel'" class="grid min-w-0 flex-1 grid-cols-2 gap-2 md:flex md:items-center md:gap-0">
+                    <select v-model.number="adults" aria-label="Adults" :class="[select, 'min-w-0 md:w-28']">
+                        <option v-for="n in 6" :key="n" :value="n">{{ n }} {{ n === 1 ? 'Adult' : 'Adults' }}</option>
+                    </select>
+                    <select v-model="third" :aria-label="c.labels[2]" :class="[select, 'min-w-0 md:ml-2']">
+                        <option v-for="o in c.thirdOptions" :key="o">{{ o }}</option>
+                    </select>
+                </div>
+                <div v-else class="grid min-w-0 flex-1 grid-cols-2 gap-2 md:flex md:items-center md:gap-0">
+                    <select v-model.number="flightAdults" aria-label="Adults"
+                        :class="[selectBase, 'min-w-0 md:w-18 md:shrink-0']">
+                        <option v-for="n in 9" :key="n" :value="n">{{ n }} {{ n === 1 ? 'Adult' : 'Adults' }}</option>
+                    </select>
+                    <select v-model.number="flightChildren" aria-label="Children"
+                        :class="[selectBase, 'min-w-0 md:ml-2 md:w-22 md:shrink-0']">
+                        <option v-for="n in 10" :key="n" :value="n - 1">{{ n - 1 }} {{ n === 2 ? 'Child' : 'Children' }}
                         </option>
                     </select>
-                    <span class="-mx-1 shrink-0">-</span>
-                    <select v-model.number="flightChildren" aria-label="Children"
-                        :class="[selectBase, 'w-22 shrink-0']">
-                        <option v-for="n in 10" :key="n" :value="n - 1">{{ n - 1 }} {{ n === 2 ? 'Child' :
-                            'Children' }}</option>
+                    <select v-model="third" :aria-label="c.labels[2]"
+                        :class="[selectBase, 'col-span-2 min-w-0 md:ml-auto md:w-28 md:shrink-0']">
+                        <option v-for="o in c.thirdOptions" :key="o">{{ o }}</option>
                     </select>
-                </template>
-                <select v-model="third" :aria-label="c.labels[2]"
-                    :class="type === 'hotel' ? [select, 'ml-2'] : [selectBase, 'ml-auto w-28 shrink-0']">
-                    <option v-for="o in c.thirdOptions" :key="o">{{ o }}</option>
-                </select>
-                <Icon name="icon-park-outline:sort-two" size="20" class="shrink-0 text-primary-400" />
+                </div>
+                <Icon name="icon-park-outline:sort-two" size="20" class="hidden shrink-0 text-primary-400 md:block" />
             </div>
 
             <div :class="[cell, 'md:flex-2']">
@@ -200,7 +204,7 @@ const select = `w-full ${selectBase}`
             </div>
 
             <button type="submit"
-                class="bg-primary-500 px-10 py-3 text-button-xxl text-white hover:bg-primary-600 md:flex-[1.2]">
+                class="w-full bg-primary-500 px-6 py-3 text-button-xxl text-white hover:bg-primary-600 md:w-auto md:flex-[1.2]">
                 {{ c.button }}
             </button>
         </form>

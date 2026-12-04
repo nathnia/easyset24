@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { toFlightCards, toFlightDetail } from "~/utils/flights";
 import type { FlightCard, FlightDetail, FlightQuery } from "~/utils/flights";
 
-let latest = 0; // ignore answers of older searches
+let latest = 0; 
 let latestVerify = 0;
 
 export const useFlightsStore = defineStore("flights", {
@@ -10,14 +10,14 @@ export const useFlightsStore = defineStore("flights", {
     cards: [] as FlightCard[],
     loading: false,
     error: "",
-    // the verified offer shown on the detail page
+    
     detail: null as FlightDetail | null,
     detailLoading: false,
     detailError: "",
   }),
 
   actions: {
-    // Confirm the offer is still available and get the latest price
+    
     async verify(offerId: string) {
       const id = ++latestVerify;
       this.detail = null;

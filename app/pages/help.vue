@@ -26,7 +26,7 @@ function onAction(key: string) {
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
@@ -108,5 +108,5 @@ function onAction(key: string) {
                 </div>
             </section>
         </div>
-    </main>
+    </div>
 </template>

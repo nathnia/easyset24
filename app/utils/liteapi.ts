@@ -16,12 +16,12 @@ export interface LiteApiHotelsResponse {
   data: LiteApiHotel[];
 }
 
-// number = price, null = hotel not in min-rates (sold out), "error" = request failed
+
 export type PriceState = number | null | "error";
 
 const PLACEHOLDER_IMAGE = "https://picsum.photos/seed/easyset-hotel/800/600";
 
-// guest score (0-10) -> word, same steps as the Guests Rating filter
+
 export function ratingWord(score?: number) {
   if (!score) return "";
   if (score >= 9) return "Outstanding";
@@ -241,7 +241,7 @@ export function formatPrice(price?: PriceState) {
   return `$${Math.round(price).toLocaleString("en-US")}`;
 }
 
-// ---- POST /hotels/rates (room offers) ----
+
 
 interface Money {
   amount?: number;
@@ -273,7 +273,7 @@ export interface LiteApiRatesResponse {
   data?: { hotelId: string; roomTypes?: LiteApiRoomType[] }[];
 }
 
-// One roomType = one bookable offer (one rate per room when several rooms are requested)
+
 export function toRoomOffers(
   res: LiteApiRatesResponse,
   roomsById: Record<string, LiteApiRoom> = {},

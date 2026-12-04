@@ -47,7 +47,7 @@ async function run() {
             throw new Error('The payment was not completed. You were not charged for a booking.')
         }
 
-        // Already booked (page refresh): show it, never book twice
+        
         const saved = sessionStorage.getItem(bookingKey(pid))
         if (saved) {
             booking.value = JSON.parse(saved)
@@ -81,25 +81,25 @@ onMounted(run)
 </script>
 
 <template>
-    <div class="page-container pb-12">
+    <div class="page-container pb-12 pt-4 md:pt-8">
         <p v-if="status === 'loading'" class="py-10 text-body-s text-gray-500">Confirming your booking, please wait...
         </p>
 
         <section v-else-if="status === 'error'" class="rounded-md bg-white p-4 md:p-6">
             <h1 class="text-h4">We could not confirm your booking</h1>
-            <p class="mt-3 text-body-m text-error-light">{{ error }}</p>
-            <p v-if="tid" class="mt-3 text-body-s">
+            <p class="mt-3 break-words text-body-s text-error-light md:text-body-m">{{ error }}</p>
+            <p v-if="tid" class="mt-3 break-all text-body-xs md:text-body-s">
                 If you were charged, contact EasySet24 with this payment reference:
                 <b>{{ tid }}</b>
             </p>
-            <div class="mt-6 flex gap-3">
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                 <button v-if="pid && tid" type="button"
-                    class="rounded-sm bg-primary-500 px-6 py-3 text-button-l text-white hover:bg-primary-600"
+                    class="w-full rounded-sm bg-primary-500 px-6 py-3 text-center text-button-l text-white hover:bg-primary-600 sm:w-auto"
                     @click="run">
                     Try again
                 </button>
                 <NuxtLink to="/hotels"
-                    class="rounded-sm border border-primary-500 px-6 py-3 text-button-l text-primary-500">
+                    class="w-full rounded-sm border border-primary-500 px-6 py-3 text-center text-button-l text-primary-500 sm:w-auto">
                     Back to hotels
                 </NuxtLink>
             </div>
@@ -108,28 +108,30 @@ onMounted(run)
         <section v-else-if="booking" class="rounded-md bg-white p-4 md:p-6">
             <h1 class="flex flex-wrap items-baseline gap-x-3 text-h4">
                 Your Hotel Reservation
-                <span class="text-h2 text-primary-500">{{ booking.status === 'CONFIRMED' ? 'Confirmed' : booking.status
+                <span class="text-h4 text-primary-500 md:text-h2">{{ booking.status === 'CONFIRMED' ? 'Confirmed' :
+                    booking.status
                     || 'Received' }}</span>
             </h1>
-            <p class="mt-1 text-body-m">
+            <p class="mt-1 break-words text-body-s md:text-body-m">
                 Contact EasySet24 If You Need To Change In Basic Information With
                 <b>{{ booking.bookingId }}</b> Booking Number.
             </p>
 
-            <div class="mt-10 rounded-md border border-gray-300 bg-gray-100 p-4 md:p-6 xl:max-w-250">
-                <div class="relative h-72 overflow-hidden bg-gray-300 md:h-82.5">
+            <div
+                class="mt-5 rounded-md border border-gray-300 bg-gray-100 p-3 sm:p-4 md:mt-10 md:p-6 xl:max-w-250">
+                <div class="relative h-56 overflow-hidden bg-gray-300 sm:h-72 md:h-82.5">
                     <img :src="image" alt="" class="h-full w-full object-cover" />
                     <div class="absolute inset-0 bg-linear-to-b from-white/50 via-transparent to-black/80" />
 
-                    <div class="absolute left-5 top-5">
-                        <h2 class="text-h4">Booking No. {{ booking.bookingId }} Details</h2>
-                        <p class="mt-2 text-body-m">Check Your Information Here !</p>
+                    <div class="absolute left-3 right-3 top-3 sm:left-5 sm:right-5 sm:top-5">
+                        <h2 class="break-words text-h5 sm:text-h4">Booking No. {{ booking.bookingId }} Details</h2>
+                        <p class="mt-1 text-body-xs sm:mt-2 sm:text-body-m">Check Your Information Here !</p>
                     </div>
 
-                    <div class="absolute inset-x-5 bottom-3 text-white">
-                        <h3 class="text-h5">{{ booking.hotelName || hotel?.name }}</h3>
+                    <div class="absolute inset-x-3 bottom-3 text-white sm:inset-x-5">
+                        <h3 class="break-words text-h6 sm:text-h5">{{ booking.hotelName || hotel?.name }}</h3>
                         <div class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-                            <p v-if="booking.confirmationCode" class="text-body-m">
+                            <p v-if="booking.confirmationCode" class="break-all text-body-xs sm:text-body-m">
                                 Hotel Confirmation Code: <b>{{ booking.confirmationCode }}</b>
                             </p>
                             <p class="text-button-s md:text-label-xs">Secure By EasySet24 Policy</p>
@@ -137,7 +139,18 @@ onMounted(run)
                     </div>
                 </div>
 
-                <div class="mt-1 overflow-x-auto">
+                <div class="mt-3 grid grid-cols-2 gap-2 md:hidden">
+                    <div v-for="c in columns" :key="c.label"
+                        class="min-w-0 rounded-sm border border-gray-300 bg-white p-3">
+                        <p class="flex items-center gap-2 text-body-xs font-semibold text-gray-500">
+                            <Icon v-if="c.icon" :name="c.icon" size="16" class="shrink-0" />
+                            {{ c.label }}
+                        </p>
+                        <p class="mt-1 break-words text-body-s">{{ c.value }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-1 hidden overflow-x-auto md:block">
                     <div class="min-w-180">
                         <div :class="cols" class="gap-px bg-white">
                             <div v-for="c in columns" :key="c.label"
@@ -155,21 +168,24 @@ onMounted(run)
                     </div>
                 </div>
 
-                <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-2 text-body-m">
-                    <p class="font-bold">Adults {{ booking.adults }} ,Children {{ booking.children }}</p>
-                    <p><b>Guest</b> <span class="ml-1">{{ booking.holder }}</span></p>
+                <div
+                    class="mt-5 flex flex-col gap-2 px-2 text-body-s sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:text-body-m md:mt-8">
+                    <p class="font-bold">Adults {{ booking.adults }}, Children {{ booking.children }}</p>
+                    <p class="break-words"><b>Guest</b> <span class="ml-1">{{ booking.holder }}</span></p>
                     <p v-if="booking.price !== undefined"><b>Total Paid</b>
                         <span class="ml-1">{{ formatPrice(booking.price) }}</span>
                     </p>
                 </div>
             </div>
 
-            <div class="mt-10">
-                <h2 class="text-h4">Cancelation Policy</h2>
-                <p class="mt-3 text-body-m" :class="booking.refundable ? 'text-success-dark' : 'text-error-light'">
+            <div class="mt-6 md:mt-10">
+                <h2 class="text-h5 md:text-h4">Cancelation Policy</h2>
+                <p class="mt-3 text-body-s md:text-body-m"
+                    :class="booking.refundable ? 'text-success-dark' : 'text-error-light'">
                     {{ cancelText(booking) }}
                 </p>
-                <p v-for="r in booking.hotelRemarks" :key="r" class="mt-3 max-w-280 text-body-m">{{ r }}</p>
+                <p v-for="r in booking.hotelRemarks" :key="r"
+                    class="mt-3 max-w-280 break-words text-body-s md:text-body-m">{{ r }}</p>
             </div>
         </section>
     </div>

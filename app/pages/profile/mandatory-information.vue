@@ -11,22 +11,22 @@ const form = reactive({
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-4 lg:py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
-            <form class="rounded-md bg-white p-6 lg:p-8" @submit.prevent>
-                <div class="flex items-center gap-6">
-                    <svg class="size-12 shrink-0 text-[#f5c400]" viewBox="0 0 48 48" fill="none" stroke="currentColor"
+            <form class="rounded-md bg-white p-4 sm:p-6 lg:p-8" @submit.prevent>
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <svg class="size-10 shrink-0 text-[#f5c400] sm:size-12" viewBox="0 0 48 48" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                         <path d="M24 4 L46 43 H2 Z" />
                         <path d="M24 17 V30" stroke-linecap="round" />
                         <circle cx="24" cy="36" r="1.2" fill="currentColor" />
                     </svg>
-                    <h1 class="text-h4 text-black">Provide Mandatory Information</h1>
+                    <h1 class="text-h5 text-black sm:text-h4">Provide Mandatory Information</h1>
                 </div>
 
-                <div class="mt-8 grid w-fit grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-[124px_104px_160px]">
+                <div class="mt-6 grid w-full grid-cols-1 gap-x-6 gap-y-5 sm:mt-8 sm:w-fit sm:grid-cols-[124px_104px_160px] sm:gap-y-6">
                     <label class="block">
                         <span class="text-body-s text-black">First Name <span class="text-error-light">*</span></span>
                         <input v-model="form.firstName" type="text"
@@ -63,13 +63,13 @@ const form = reactive({
                     </label>
                 </div>
 
-                <div class="mt-10 flex w-full max-w-109 justify-center">
+                <div class="mt-8 flex w-full justify-center sm:mt-10 sm:max-w-109">
                     <button type="submit"
-                        class="h-12 w-full max-w-57.5 rounded-sm bg-primary-500 text-button-xl text-white transition-colors hover:bg-primary-600">
+                        class="h-12 w-full rounded-sm sm:max-w-57.5 bg-primary-500 text-button-xl text-white transition-colors hover:bg-primary-600">
                         Save
                     </button>
                 </div>
             </form>
         </div>
-    </main>
+    </div>
 </template>

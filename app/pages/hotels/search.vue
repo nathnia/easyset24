@@ -29,9 +29,7 @@ useLazyAsyncData('facilities', async () => {
     await store.fetchFacilities()
     return true
 }, { server: false })
-const showAllFacilities = ref(false)
-const shownFacilities = computed(() => showAllFacilities.value ? facilities.value : facilities.value.slice(0, 6))
-// Only Stars and Guests Rating are real (LiteAPI data). The decoration groups are removed.
+
 const otherGroups = filterGroups
     .filter((g) => g.key === 'rating' || g.key === 'stars')
     .map((g) => g.key === 'rating' ? { ...g, options: ['All', 'Outstanding 9+', 'Very Good 8+', 'Good 7+'] } : g)
@@ -51,36 +49,8 @@ const selected = reactive<Record<string, any>>({
 
 const priceLimit = ref(500)
 const range = reactive({ min: 0, max: 500 })
-const minText = ref('')
-const maxText = ref('')
 
-watch(() => range.min, (v) => {
-    if (v > range.max) range.min = range.max
-    minText.value = String(range.min)
-})
-watch(() => range.max, (v) => {
-    if (v < range.min) range.max = range.min
-    maxText.value = String(range.max)
-})
 
-const clamp = (n: number, a: number, b: number) => Math.min(Math.max(n, a), b)
-function setMin(e: Event) {
-    const n = Number((e.target as HTMLInputElement).value)
-    if (!Number.isNaN(n)) range.min = clamp(n, 0, range.max)
-    minText.value = String(range.min)
-}
-function setMax(e: Event) {
-    const n = Number((e.target as HTMLInputElement).value)
-    if (!Number.isNaN(n)) range.max = clamp(n, range.min, priceLimit.value)
-    maxText.value = String(range.max)
-}
-
-const fillStyle = computed(() => ({
-    left: `${(range.min / priceLimit.value) * 100}%`,
-    width: `${((range.max - range.min) / priceLimit.value) * 100}%`,
-}))
-
-// slider limit follows the real prices (rounded up to 50); untouched slider follows it
 watch(() => store.prices, (p) => {
     const nums = Object.values(p).filter((v): v is number => typeof v === 'number')
     if (!nums.length) return
@@ -92,19 +62,21 @@ watch(() => store.prices, (p) => {
     range.min = Math.min(range.min, range.max)
 }, { deep: true })
 
-// ---- filters on the loaded hotels (frontend only)
+
 const priceActive = computed(() => range.min > 0 || range.max < priceLimit.value)
 const starsWanted = computed(() => parseInt(selected.stars) || 0)
 const ratingWanted = computed(() => Number(/(\d+)\+/.exec(String(selected.rating))?.[1]) || 0)
 const filtersActive = computed(() => priceActive.value || !!starsWanted.value || !!ratingWanted.value || facilityIds.value.length > 0)
 
-// ---- sort (on the loaded hotels only)
+
 const sortOptions = [
     { key: 'top', label: 'Our Top Picks For Families' },
     { key: 'priceAsc', label: 'Price: Low To High' },
     { key: 'priceDesc', label: 'Price: High To Low' },
     { key: 'rating', label: 'Guest Rating' },
 ]
+const showAllFacilities = ref(false)
+const shownFacilities = computed(() => showAllFacilities.value ? facilities.value : facilities.value.slice(0, 6))
 const sortBy = ref('top')
 const sortOpen = ref(false)
 const sortLabel = computed(() => sortOptions.find((o) => o.key === sortBy.value)!.label)
@@ -128,7 +100,7 @@ const shown = computed(() => {
     if (sortBy.value === 'rating') return list.sort((a, b) => b.score - a.score)
     if (sortBy.value === 'priceAsc' || sortBy.value === 'priceDesc') {
         const dir = sortBy.value === 'priceAsc' ? 1 : -1
-        // hotels without a price go last
+        
         return list.sort((a, b) => {
             if (a.amount === null) return b.amount === null ? 0 : 1
             if (b.amount === null) return -1
@@ -194,77 +166,31 @@ function clearFilters() {
             </div>
         </section>
 
-        <section class="page-container mt-10 grid gap-8 lg:grid-cols-[300px_1fr]">
-            <aside
-                class="lg:sticky lg:top-24 lg:-mx-3 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:pb-4 lg:scrollbar-thin">
-                <div class="flex items-baseline justify-between">
-                    <h2 class="text-h4 text-gray-500">Filter By</h2>
-                    <button v-if="filtersActive" type="button" class="text-body-xxs text-primary-500 underline"
-                        @click="clearFilters">Clear all</button>
-                </div>
-                <p class="mt-4 text-body-s">Your Budget For The Stay</p>
+        <section class="page-container mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[300px_1fr]">
+            <FilterSidebar :groups="otherGroups" :selected="selected" :active="filtersActive" @clear="clearFilters">
+                <template #top>
+                    <p class="mt-4 text-body-s">Your Budget For The Stay</p>
 
-                <div class="relative mt-3 h-6 w-full">
-                    <div
-                        class="pointer-events-none absolute inset-x-2.75 top-1/2 h-1 -translate-y-1/2 rounded-full bg-gray-400">
-                        <div class="absolute h-full bg-primary-500" :style="fillStyle" />
+                    <PriceRangeSlider v-model:min="range.min" v-model:max="range.max" :limit="priceLimit" />
+
+                    <div v-if="facilities.length" class="mt-6">
+                        <h3 class="text-label-m">Facilities</h3>
+                        <ul class="mt-2 space-y-2" :class="{ 'max-h-72 overflow-y-auto': showAllFacilities }">
+                            <li v-for="f in shownFacilities" :key="f.id">
+                                <label class="flex cursor-pointer items-center gap-2 text-body-xs text-gray-500">
+                                    <input v-model="facilityIds" type="checkbox" :value="f.id" class="filter-check" />
+                                    {{ f.name }}
+                                </label>
+                            </li>
+                        </ul>
+                        <button type="button" class="mt-1 flex items-center gap-1 text-body-xxs text-primary-500"
+                            @click="showAllFacilities = !showAllFacilities">
+                            {{ showAllFacilities ? 'Show Less' : 'Show More' }}
+                            <Icon :name="showAllFacilities ? 'icon-park-outline:up' : 'icon-park-outline:down'" size="12" />
+                        </button>
                     </div>
-                    <input v-model.number="range.min" type="range" min="0" :max="priceLimit" step="5"
-                        aria-label="Minimum price" class="range-input range-min"
-                        :style="{ zIndex: range.min > priceLimit / 2 ? 5 : 3 }" />
-                    <input v-model.number="range.max" type="range" min="0" :max="priceLimit" step="5"
-                        aria-label="Maximum price" class="range-input range-max" style="z-index: 4" />
-                </div>
-
-                <div class="mt-3 grid grid-cols-2 gap-3">
-                    <label
-                        class="flex items-center justify-between rounded-sm border border-gray-400 px-3 py-2 text-gray-400 focus-within:border-primary-500">
-                        <input :value="minText" type="number" min="0" placeholder="Min Price"
-                            class="w-full bg-transparent text-body-s text-black outline-none placeholder:text-gray-400"
-                            @change="setMin" />
-                        <Icon name="icon-park-outline:dollar" size="18" class="shrink-0" />
-                    </label>
-                    <label
-                        class="flex items-center justify-between rounded-sm border border-gray-400 px-3 py-2 text-gray-400 focus-within:border-primary-500">
-                        <input :value="maxText" type="number" min="0" placeholder="Max Price"
-                            class="w-full bg-transparent text-body-s text-black outline-none placeholder:text-gray-400"
-                            @change="setMax" />
-                        <Icon name="icon-park-outline:dollar" size="18" class="shrink-0" />
-                    </label>
-                </div>
-
-                <div v-if="facilities.length" class="mt-6">
-                    <h3 class="text-label-m">Facilities</h3>
-                    <ul class="mt-2 space-y-2" :class="{ 'max-h-72 overflow-y-auto': showAllFacilities }">
-                        <li v-for="f in shownFacilities" :key="f.id">
-                            <label class="flex cursor-pointer items-center gap-2 text-body-xs text-gray-500">
-                                <input v-model="facilityIds" type="checkbox" :value="f.id" class="filter-check" />
-                                {{ f.name }}
-                            </label>
-                        </li>
-                    </ul>
-                    <button type="button" class="mt-1 flex items-center gap-1 text-body-xxs text-primary-500"
-                        @click="showAllFacilities = !showAllFacilities">
-                        {{ showAllFacilities ? 'Show Less' : 'Show More' }}
-                        <Icon :name="showAllFacilities ? 'icon-park-outline:up' : 'icon-park-outline:down'" size="12" />
-                    </button>
-                </div>
-
-                <div v-for="g in otherGroups" :key="g.key" class="mt-6">
-                    <h3 class="text-label-m">{{ g.title }}</h3>
-                    <ul class="mt-2 space-y-2">
-                        <li v-for="o in g.options" :key="o">
-                            <label class="flex cursor-pointer items-center gap-2 text-body-xs text-gray-500">
-                                <input v-if="g.type === 'check'" v-model="selected[g.key]" type="checkbox" :value="o"
-                                    class="filter-check" />
-                                <input v-else v-model="selected[g.key]" type="radio" :value="o"
-                                    class="h-4 w-4 accent-primary-500" />
-                                {{ o }}
-                            </label>
-                        </li>
-                    </ul>
-                </div>
-            </aside>
+                </template>
+            </FilterSidebar>
 
             <div>
                 <p v-if="loading" class="text-body-s text-gray-500">Loading hotels...</p>
@@ -298,107 +224,3 @@ function clearFilters() {
         </section>
     </div>
 </template>
-
-<style scoped>
-.filter-check {
-    appearance: none;
-    -webkit-appearance: none;
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    cursor: pointer;
-    background-color: #fff;
-    border: 1px solid #d9d9d9;
-    border-radius: 4px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    transition: border-color 0.15s;
-}
-
-.filter-check:checked {
-    border-color: #07689f;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2307689f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
-}
-
-.filter-check:focus-visible {
-    outline: 2px solid rgba(7, 104, 159, 0.35);
-    outline-offset: 2px;
-}
-
-.range-input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    background: transparent;
-    appearance: none;
-    -webkit-appearance: none;
-    pointer-events: none;
-}
-
-.range-input::-webkit-slider-runnable-track {
-    height: 24px;
-    background: transparent;
-}
-
-.range-input::-moz-range-track {
-    height: 24px;
-    background: transparent;
-}
-
-.range-input::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    pointer-events: auto;
-    width: 22px;
-    height: 22px;
-    margin-top: 1px;
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: box-shadow 0.15s;
-}
-
-.range-input::-moz-range-thumb {
-    pointer-events: auto;
-    width: 18px;
-    height: 18px;
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: box-shadow 0.15s;
-}
-
-.range-min::-webkit-slider-thumb {
-    background: #efefef;
-    border: 2px solid #07689f;
-}
-
-.range-min::-moz-range-thumb {
-    background: #efefef;
-    border: 2px solid #07689f;
-}
-
-.range-max::-webkit-slider-thumb {
-    background: #07689f;
-    border: 2px solid #07689f;
-}
-
-.range-max::-moz-range-thumb {
-    background: #07689f;
-    border: 2px solid #07689f;
-}
-
-.range-input:hover::-webkit-slider-thumb,
-.range-input:active::-webkit-slider-thumb,
-.range-input:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 12px rgba(7, 104, 159, 0.18);
-}
-
-.range-input:hover::-moz-range-thumb,
-.range-input:active::-moz-range-thumb,
-.range-input:focus-visible::-moz-range-thumb {
-    box-shadow: 0 0 0 12px rgba(7, 104, 159, 0.18);
-}
-</style>

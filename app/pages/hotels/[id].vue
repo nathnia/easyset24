@@ -28,7 +28,7 @@ useHead({ title: computed(() => hotel.value?.name ?? 'Hotel Information') })
 const tabs = ['Place Details', 'Info & Prices', 'Rooms & Beds', 'Place Rules']
 const activeTab = ref(tabs[0])
 
-// the heart saves this hotel in the favourites page (this browser only)
+
 const fav = useFavouritesStore()
 const liked = computed(() => !!hotel.value && fav.hasHotel(hotel.value.id))
 function toggleLiked() {
@@ -49,7 +49,7 @@ watch(activeTab, (t) => {
     if (t === 'Rooms & Beds' || t === 'Info & Prices') store.fetchRooms(String(route.params.id), stay.value)
 })
 
-// Book Now: open the Rooms tab and bring the list into view. Exactly one room -> go straight to payment.
+
 const tabsEl = ref<HTMLElement | null>(null)
 async function bookNow() {
     activeTab.value = 'Rooms & Beds'
@@ -113,27 +113,27 @@ const scroll = (dir: 1 | -1) =>
         <p v-if="detailLoading" class="page-container py-10 text-body-s text-gray-500">Loading hotel...</p>
         <p v-else-if="detailError" class="page-container py-10 text-body-s text-error-light">{{ detailError }}</p>
         <div v-else-if="hotel" class="page-container space-y-12 pb-12">
-            <div class="grid h-72 grid-cols-4 grid-rows-2 gap-3 sm:h-96 lg:h-120">
+            <div class="grid h-72 grid-cols-4 grid-rows-[minmax(0,2fr)_minmax(0,1fr)] gap-3 sm:h-96 sm:grid-rows-2 lg:h-120">
                 <img :src="hotel.images[0]" :alt="hotel.name"
-                    class="col-span-2 row-span-2 h-full w-full rounded-l-md object-cover" />
-                <img :src="hotel.images[1]" :alt="hotel.name" class="h-full w-full object-cover" />
-                <img :src="hotel.images[2]" :alt="hotel.name" class="h-full w-full rounded-tr-md object-cover" />
+                    class="col-span-4 h-full w-full rounded-t-md object-cover sm:col-span-2 sm:row-span-2 sm:rounded-l-md sm:rounded-tr-none" />
+                <img :src="hotel.images[1]" :alt="hotel.name" class="h-full w-full rounded-bl-md object-cover sm:rounded-none" />
+                <img :src="hotel.images[2]" :alt="hotel.name" class="h-full w-full object-cover sm:rounded-tr-md" />
                 <img :src="hotel.images[3]" :alt="hotel.name" class="h-full w-full object-cover" />
                 <button type="button" class="relative overflow-hidden rounded-br-md">
                     <img :src="hotel.images[4]" :alt="hotel.name" class="h-full w-full object-cover" />
                     <span
-                        class="absolute inset-0 flex items-end gap-2 bg-linear-to-t from-black/60 via-transparent to-transparent p-4 text-label-m text-white">
+                        class="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 p-2 text-label-m text-white sm:items-end sm:justify-start sm:bg-linear-to-t sm:from-black/60 sm:via-transparent sm:to-transparent sm:p-4">
                         <Icon name="icon-park-outline:pic" size="18" />
-                        See More Photos
-                        <Icon name="icon-park-outline:right" size="16" />
+                        <span class="hidden sm:inline">See More Photos</span>
+                        <span class="hidden sm:inline-flex"><Icon name="icon-park-outline:right" size="16" /></span>
                     </span>
                 </button>
             </div>
 
             <div ref="tabsEl" class="scroll-mt-24">
-                <div class="flex flex-wrap">
+                <div class="flex overflow-x-auto scrollbar-none">
                     <button v-for="tab in tabs" :key="tab" type="button"
-                        class="rounded-t-md px-6 py-3 text-label-m text-primary-500 transition-colors md:px-10"
+                        class="shrink-0 whitespace-nowrap rounded-t-md px-4 py-3 text-label-m text-primary-500 transition-colors md:px-10"
                         :class="activeTab === tab ? 'bg-white' : 'hover:bg-white/60'" @click="activeTab = tab">
                         {{ tab }}
                     </button>

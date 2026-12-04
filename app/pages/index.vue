@@ -27,7 +27,6 @@ onBeforeUnmount(() => {
     if (heroTimer) clearInterval(heroTimer)
 })
 
-// ---- hero search: same hotel search as the /hotels form (city + dates)
 const locations = useLocationsStore()
 const { cities: cityOptions } = storeToRefs(locations)
 useLazyAsyncData('home-cities', async () => {
@@ -41,7 +40,6 @@ const checkout = ref('')
 const adults = ref(2)
 const today = new Date().toISOString().slice(0, 10)
 
-// the date boxes look like text boxes until you click them
 const toDate = (e: Event) => { (e.target as HTMLInputElement).type = 'date' }
 const toText = (e: Event) => {
     const el = e.target as HTMLInputElement
@@ -78,7 +76,6 @@ const offerRows = [
 ]
 
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=600&q=80`
-// name = shown on the card, search/country = what the hotel search uses
 const cities = [
     { name: 'Berlin', search: 'Berlin', country: 'DE', img: unsplash('1520250497591-112f2f40a3f4') },
     { name: 'Paris', search: 'Paris', country: 'FR', img: unsplash('1566073771259-6a8506099945') },
@@ -114,7 +111,7 @@ const inspirationImage = 'https://substackcdn.com/image/fetch/$s_!N2rG!,w_1456,c
 
 <template>
     <div>
-        <section class="relative mb-12 h-85 bg-gray-400 md:h-100">
+        <section class="relative mb-12 min-h-112 bg-gray-400 md:h-100 xl:h-85">
             <img :src="heroImage" alt="" class="absolute inset-0 h-full w-full object-cover" />
             <div class="absolute inset-0 transition-colors duration-1000 ease-in-out"
                 :style="{ backgroundColor: heroSlides[heroIndex]?.tint ?? 'rgb(0, 0, 0)', maskImage: heroFade, WebkitMaskImage: heroFade }" />
@@ -131,37 +128,38 @@ const inspirationImage = 'https://substackcdn.com/image/fetch/$s_!N2rG!,w_1456,c
                     </h1>
                 </div>
 
-                <form class="flex flex-col overflow-hidden rounded-sm border border-gray-300 bg-white md:flex-row"
+                <form class="flex flex-col overflow-hidden rounded-sm border border-gray-300 bg-white xl:flex-row"
                     @submit.prevent="searchHotels">
                     <label
-                        class="flex flex-[1.3] items-center gap-6 border-b border-gray-300 px-4 py-3 md:border-b-0 md:border-r">
+                        class="flex items-center gap-6 border-b border-gray-300 px-4 py-3 xl:flex-[1.2] xl:border-b-0 xl:border-r">
                         <Icon name="icon-park-outline:building-one" size="24" class="shrink-0 text-primary-400" />
                         <input v-model="destination" type="text" list="home-city-options" required
                             placeholder="Where Are You Going To?"
-                            class="w-full text-caption-s outline-none placeholder:text-black" />
+                            class="w-full min-w-0 text-caption-s outline-none placeholder:text-black" />
                         <datalist id="home-city-options">
                             <option v-for="ci in cityOptions" :key="ci" :value="ci" />
                         </datalist>
                     </label>
                     <label
-                        class="flex flex-1 items-center gap-6 border-b border-gray-300 px-4 py-3 md:border-b-0 md:border-r">
+                        class="flex items-center gap-3 border-b border-gray-300 px-4 py-3 xl:flex-[1.5] xl:gap-6 xl:border-b-0 xl:border-r">
                         <Icon name="icon-park-outline:calendar" size="24" class="shrink-0 text-primary-400" />
                         <input v-model="checkin" type="text" placeholder="Check In Date" :min="today"
-                            class="w-1/2 text-caption-s outline-none placeholder:text-black" @focus="toDate"
+                            class="min-w-0 flex-1 text-caption-s outline-none placeholder:text-black" @focus="toDate"
                             @blur="toText" />
                         <input v-model="checkout" type="text" placeholder="Check Out Date" :min="checkin || today"
-                            class="w-1/2 text-caption-s outline-none placeholder:text-black" @focus="toDate"
+                            class="min-w-0 flex-1 text-caption-s outline-none placeholder:text-black" @focus="toDate"
                             @blur="toText" />
                     </label>
-                    <label class="flex flex-1 items-center gap-4 border-b border-gray-300 px-4 py-3 md:border-b-0">
+                    <label
+                        class="flex items-center gap-2 border-b border-gray-300 px-4 py-3 xl:flex-[1.3] xl:gap-4 xl:border-b-0">
                         <Icon name="icon-park-outline:people-plus" size="24" class="shrink-0 text-primary-400" />
                         <select v-model.number="adults" aria-label="Adults"
-                            class="bg-transparent text-caption-s outline-none">
+                            class="min-w-0 bg-transparent text-caption-s outline-none">
                             <option v-for="n in 9" :key="n" :value="n">Adults {{ n }}</option>
                         </select>
-                        <span class="text-caption-s">Children 3</span>
-                        <span class="text-caption-s">Room</span>
-                        <Icon name="icon-park-outline:down" size="20" class="ml-auto" />
+                        <span class="whitespace-nowrap text-caption-s">Children 3</span>
+                        <span class="whitespace-nowrap text-caption-s">Room</span>
+                        <Icon name="icon-park-outline:down" size="20" class="ml-auto shrink-0" />
                     </label>
                     <button type="submit"
                         class="bg-primary-500 px-10 py-3 text-button-xxl text-white hover:bg-primary-600">Search</button>
@@ -172,7 +170,7 @@ const inspirationImage = 'https://substackcdn.com/image/fetch/$s_!N2rG!,w_1456,c
         <section class="page-container pt-12">
             <h2 class="text-h4">Special Offers</h2>
 
-            <div class="mt-2 flex gap-4">
+            <div class="mt-2 flex flex-wrap gap-4">
                 <label v-for="f in filters" :key="f" class="flex cursor-pointer items-center gap-1 text-caption-s">
                     <input v-model="selectedFilter" type="radio" :value="f" class="accent-primary-500" />
                     {{ f }}
@@ -180,18 +178,18 @@ const inspirationImage = 'https://substackcdn.com/image/fetch/$s_!N2rG!,w_1456,c
             </div>
 
             <div class="mt-4 flex flex-col gap-3">
-                <div v-for="(row, r) in offerRows" :key="r" class="grid grid-cols-1 gap-3" :class="row.cols">
+                <div v-for="(row, r) in offerRows" :key="r" class="grid grid-cols-2 gap-3" :class="row.cols">
                     <div v-for="(o, i) in row.items" :key="i"
-                        class="group relative h-44 cursor-pointer overflow-hidden bg-gray-300 max-md:rounded-md md:h-56 xl:h-72.5"
+                        class="group relative h-36 cursor-pointer overflow-hidden bg-gray-300 max-md:rounded-md max-md:last:col-span-2 md:h-56 xl:h-72.5"
                         :class="o.corner">
                         <img :src="o.img" alt="" loading="lazy"
                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <button
-                            class="absolute bottom-3 left-3 flex items-center gap-1 rounded-sm bg-black/70 px-3 py-1.5 text-caption-s text-white transition-colors group-hover:bg-primary-500">
+                        <span
+                            class="absolute bottom-3 left-3 flex items-center gap-1 whitespace-nowrap rounded-sm bg-black/70 px-3 py-1.5 text-caption-s text-white transition-colors group-hover:bg-primary-500">
                             Deals Discover
                             <Icon name="icon-park-outline:arrow-right" size="14"
                                 class="transition-transform group-hover:translate-x-1" />
-                        </button>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -221,17 +219,17 @@ const inspirationImage = 'https://substackcdn.com/image/fetch/$s_!N2rG!,w_1456,c
             <img :src="inspirationImage" alt="" class="absolute inset-0 h-full w-full object-cover" />
             <div class="absolute inset-0 bg-linear-to-t from-black via-black/30 to-transparent" />
             <div
-                class="absolute inset-0 bg-linear-to-t from-black from-55% to-transparent opacity-0 transition-opacity duration-700 ease-in-out group-hover:opacity-100" />
-            <div class="page-container relative flex min-h-85 flex-col justify-between py-10 text-white md:min-h-100">
-                <div class="transition-all duration-700 ease-in-out group-hover:-translate-y-4 group-hover:opacity-0">
+                class="absolute inset-0 bg-linear-to-t from-black from-55% to-transparent opacity-0 transition-opacity duration-700 ease-in-out md:group-hover:opacity-100" />
+            <div class="page-container relative flex min-h-85 flex-col justify-between gap-6 py-10 text-white md:min-h-100">
+                <div class="transition-all duration-700 ease-in-out md:group-hover:-translate-y-4 md:group-hover:opacity-0">
                     <h2 class="text-h3">Get Inspirations For Your Next Trip</h2>
                     <p class="mt-1 text-caption-l">Read About Wonderful Adventure We Love Most</p>
                 </div>
                 <div
-                    class="relative transition-[left,translate,scale] duration-700 ease-in-out group-hover:-translate-y-6 group-hover:scale-125 md:ml-auto md:max-w-lg md:group-hover:left-[calc(16rem-50%)]">
+                    class="relative transition-[left,translate,scale] duration-700 ease-in-out md:ml-auto md:max-w-lg md:group-hover:left-[calc(16rem-50%)] md:group-hover:-translate-y-6 md:group-hover:scale-125">
                     <h3 class="text-h3">Difficult Roads Lead To Beautiful Destination .</h3>
                     <NuxtLink to="#"
-                        class="mt-2 flex items-center justify-end gap-1 text-caption-s transition-colors duration-700 group-hover:text-primary-400">
+                        class="mt-2 flex items-center justify-end gap-1 text-caption-s transition-colors duration-700 md:group-hover:text-primary-400">
                         Read More
                         <Icon name="icon-park-outline:right" size="14" />
                     </NuxtLink>

@@ -2,8 +2,8 @@
 import { useAirportsStore } from '~/stores/airports'
 import type { Airport } from '~/utils/airports'
 
-// v-model is the IATA code ("ARN"); the box shows "ARN - Stockholm".
-// Suggestions come from the server as you type (debounced).
+
+
 const props = defineProps<{ modelValue: string; label: string; placeholder?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [code: string] }>()
 
@@ -19,14 +19,14 @@ const status = ref<'idle' | 'loading' | 'done' | 'failed'>('idle')
 let timer: ReturnType<typeof setTimeout> | undefined
 let requestId = 0
 
-// the box shows the city ("Stockholm"); the code is in the suggestions
+
 const nameOf = (a: Airport) => a.city || a.name || a.code
 const labelFor = (code: string) => {
     const a = store.known[code]
     return a ? nameOf(a) : code
 }
 
-// keep the box in sync with the code, and look up its name if we only have the code
+
 watch(() => props.modelValue, (code) => {
     if (code && !store.known[code]) store.lookup(code)
 }, { immediate: true })
@@ -52,7 +52,7 @@ function runSearch() {
     }
     const id = ++requestId
     store.search(q).then((list) => {
-        if (id !== requestId) return // a newer search replaced this one
+        if (id !== requestId) return 
         results.value = list ?? []
         status.value = list === null ? 'failed' : 'done'
         active.value = 0
@@ -105,7 +105,7 @@ function onKey(e: KeyboardEvent) {
         e.preventDefault()
         active.value = (active.value - 1 + results.value.length) % results.value.length
     } else if (e.key === 'Enter' && open.value && results.value[active.value]) {
-        e.preventDefault() // don't submit the search form
+        e.preventDefault() 
         pick(results.value[active.value]!)
     } else if (e.key === 'Escape') {
         open.value = false
@@ -122,7 +122,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             @input="onInput" @blur="onBlur" @keydown="onKey" />
 
         <ul v-if="open && typed" role="listbox"
-            class="absolute left-0 top-full z-50 mt-4 max-h-72 w-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+            class="absolute left-0 top-full z-50 mt-4 max-h-72 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
             <li v-for="(a, i) in results" :key="a.code" role="option" :aria-selected="i === active">
                 <button type="button" tabindex="-1" :class="['flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-body-xs',
                     i === active ? 'bg-primary-500 text-white' : 'hover:bg-gray-100']" @mousedown.prevent="pick(a)"

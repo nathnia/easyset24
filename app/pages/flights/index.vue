@@ -52,7 +52,7 @@ const packageImages = ['asia-1', 'asia-2', 'asia-3', 'asia-4'].map(s => img(s, 7
             </NuxtLink>
         </section>
 
-        <!-- Map -->
+        
         <section class="relative bg-[#064a7b] lg:h-125">
             <img src="/images/world-map.png" alt=""
                 class="pointer-events-none absolute inset-0 hidden h-full w-full object-cover opacity-40 lg:block" />
@@ -102,7 +102,7 @@ const packageImages = ['asia-1', 'asia-2', 'asia-3', 'asia-4'].map(s => img(s, 7
                             <p class="text-label-s">From</p>
                             <p class="text-body-xl">$700</p>
                         </div>
-                        <h3 class="text-h3">Backpacking South Of Asia ...</h3>
+                        <h3 class="min-w-0 text-h4 md:text-h3">Backpacking South Of Asia ...</h3>
                     </div>
 
                     <div class="mt-8 space-y-6 text-body-xl">

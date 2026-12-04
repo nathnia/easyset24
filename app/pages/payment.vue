@@ -17,7 +17,7 @@ const methods = [
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
@@ -38,43 +38,39 @@ const methods = [
                 <h2 class="mt-10 text-h6 text-black">Payment Methods</h2>
 
                 <ul class="mt-4 flex flex-wrap gap-4">
-                    <li v-for="method in methods" :key="method.name" class="flex shrink-0 items-center justify-center"
-                        style="width:72px;height:24px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:2px;">
+                    <li v-for="method in methods" :key="method.name" class="flex h-6 w-18 shrink-0 items-center justify-center rounded-[2px] border border-gray-300 bg-gray-100">
                         <Icon :name="method.icon" mode="svg" :aria-label="method.name"
-                            style="height:14px;width:auto;max-width:48px;" />
+                            class="h-3.5 w-auto max-w-12" />
                     </li>
                 </ul>
 
-                <div class="mt-8 flex flex-col gap-6" style="width:100%;max-width:337px;">
-                    <label class="flex flex-col gap-1.5" style="width:100%;">
+                <div class="mt-8 flex w-full max-w-84.25 flex-col gap-6">
+                    <label class="flex w-full flex-col gap-1.5">
                         <span class="text-caption-s text-black">
                             Name On The Card<span class="text-error-light">*</span>
                         </span>
                         <input v-model="form.name" type="text" autocomplete="cc-name"
-                            class="text-caption-s outline-none transition-colors focus:border-primary-500"
-                            style="display:block;width:100%;height:40px;padding:0 16px;border:1px solid #d1d5db;border-radius:2px;background:#fff;" />
+                            class="block h-10 w-full rounded-[2px] border border-gray-300 bg-white px-4 text-caption-s outline-none transition-colors focus:border-primary-500" />
                     </label>
 
-                    <label class="flex flex-col gap-1.5" style="width:100%;">
+                    <label class="flex w-full flex-col gap-1.5">
                         <span class="text-caption-s text-black">
                             Card Number<span class="text-error-light">*</span>
                         </span>
                         <input v-model="form.number" type="text" inputmode="numeric" autocomplete="cc-number"
-                            class="text-caption-s outline-none transition-colors focus:border-primary-500"
-                            style="display:block;width:100%;height:40px;padding:0 16px;border:1px solid #d1d5db;border-radius:2px;background:#fff;" />
+                            class="block h-10 w-full rounded-[2px] border border-gray-300 bg-white px-4 text-caption-s outline-none transition-colors focus:border-primary-500" />
                     </label>
 
-                    <label class="flex flex-col gap-1.5" style="width:138px;">
+                    <label class="flex w-34.5 flex-col gap-1.5">
                         <span class="text-caption-s text-black">
                             Exp Date<span class="text-error-light">*</span>
                         </span>
                         <input v-model="form.expiry" type="text" inputmode="numeric" autocomplete="cc-exp"
                             placeholder="MM/YY"
-                            class="text-caption-s outline-none transition-colors placeholder:text-gray-400 focus:border-primary-500"
-                            style="display:block;width:138px;height:40px;padding:0 24px;border:1px solid #d1d5db;border-radius:2px;background:#fff;" />
+                            class="block h-10 w-34.5 rounded-[2px] border border-gray-300 bg-white px-6 text-caption-s outline-none transition-colors placeholder:text-gray-400 focus:border-primary-500" />
                     </label>
                 </div>
             </section>
         </div>
-    </main>
+    </div>
 </template>

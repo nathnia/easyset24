@@ -99,7 +99,7 @@ const scrollTrack = (dir: 1 | -1) => {
                     </p>
                 </div>
 
-                <div class="flex flex-col gap-4 border-2 border-gray-300 bg-white px-16 py-8 md:min-h-90">
+                <div class="flex flex-col gap-4 border-2 border-gray-300 bg-white px-4 py-8 md:min-h-90 md:px-16">
                     <h2 class="text-h5">What Made Us Successful ?</h2>
                     <div class="flex flex-col gap-2">
                         <p class="text-label-m">Join Us And Be Part Of Our Dynamic Team, Where</p>

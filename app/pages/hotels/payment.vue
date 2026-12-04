@@ -75,7 +75,7 @@ function saveCheckout() {
                 phone: form.phone.trim(),
             },
         }))
-    } catch { // ignore
+    } catch { 
     }
 }
 watch(() => ({ ...form, remarks: remarks.value }), saveCheckout)
@@ -132,7 +132,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="page-container pb-12">
+    <div class="page-container pb-12 pt-4 md:pt-8">
         <p v-if="!hotelId || !offerId" class="py-10 text-body-s">
             No room selected.
             <NuxtLink :to="backLink" class="text-primary-500 underline">Pick a room first</NuxtLink>
@@ -143,7 +143,7 @@ onMounted(async () => {
             <NuxtLink :to="backLink" class="mt-2 inline-block text-primary-500 underline">Back to rooms</NuxtLink>
         </div>
 
-        <div v-else-if="prebook" class="grid gap-6 lg:grid-cols-[5fr_6fr]">
+        <div v-else-if="prebook" class="grid gap-4 md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div class="flex flex-col gap-6">
                 <section :class="card" class="flex flex-col gap-4 sm:flex-row">
                     <img v-if="hotel" :src="hotel.images[0]" :alt="hotel.name"
@@ -195,7 +195,8 @@ onMounted(async () => {
                     <h2 class="text-h3">Payment Information</h2>
 
                     <h3 class="mt-6 border-b border-gray-300 pb-2 text-h5">Your Price Summary</h3>
-                    <p class="mt-3 flex items-center justify-between border-b border-gray-300 px-3 py-3 text-label-m">
+                    <p
+                        class="mt-3 flex flex-col gap-1 border-b border-gray-300 px-3 py-3 text-label-m sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                         Total Amount For Payment
                         <span class="text-h4 text-success-dark">{{ formatPrice(prebook.price) }}</span>
                     </p>
@@ -227,9 +228,9 @@ onMounted(async () => {
                 <section v-if="user" :class="card">
                     <div class="flex items-center gap-3">
                         <img :src="user.avatar" :alt="user.name" class="h-12 w-12 rounded-full object-cover" />
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-label-m">{{ user.name }}</p>
-                            <p class="text-body-xs">{{ user.email }}</p>
+                            <p class="break-all text-body-xs">{{ user.email }}</p>
                         </div>
                     </div>
                 </section>
@@ -238,8 +239,12 @@ onMounted(async () => {
                     <h2 class="text-h5">Main Guest</h2>
                     <div>
                         <p class="mb-2 text-label-m">Full Name</p>
-                        <div class="grid gap-3 sm:grid-cols-3">
-                            <div v-for="n in nameFields" :key="n.key">
+                        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            <div v-for="n in nameFields" :key="n.key" :class="{
+                                'order-1 sm:order-none': n.key === 'first',
+                                'order-2 sm:order-none': n.key === 'last',
+                                'order-3 col-span-2 sm:order-none sm:col-span-1': n.key === 'middle',
+                            }">
                                 <label class="relative block">
                                     <input v-model="form[n.key]" type="text" placeholder=" " :class="fieldCls(n.key)"
                                         class="peer" @blur="validateField(n.key)" @input="onInput(n.key)" />
@@ -294,7 +299,7 @@ onMounted(async () => {
                     <p class="mt-1 text-body-xs text-gray-500">
                         Total {{ formatPrice(prebook.price) }}. Enter your card, then press Pay.
                     </p>
-                    <!-- The payment SDK draws the card fields here. Card data never touches our server. -->
+                    
                     <div class="relative mt-4">
                         <div id="liteapi-payment" class="min-h-24" />
                         <div v-if="!guestValid"

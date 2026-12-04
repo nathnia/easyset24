@@ -168,11 +168,11 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-4 lg:py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
-            <section class="rounded-md bg-white p-6 lg:p-8">
+            <section class="rounded-md bg-white p-4 sm:p-6 lg:p-8">
                 <h1 class="text-h6 text-black">My Bookings</h1>
                 <p class="mt-3 text-body-xs text-gray-500">
                     Hotel and flight bookings made on this device. You can cancel a booking here.
@@ -189,21 +189,21 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                 <template v-else>
                     <h2 v-if="items.length && flights.length" class="mt-6 text-label-m">Hotel bookings</h2>
                     <ul v-if="items.length" class="mt-6 space-y-4">
-                        <li v-for="item in items" :key="item.id" class="rounded-md border border-gray-300 p-4">
+                        <li v-for="item in items" :key="item.id" class="rounded-md border border-gray-300 p-3 sm:p-4">
                             <p v-if="!item.booking" class="text-body-xs">
                                 <b>Booking {{ item.id }}</b>
                                 <span class="block text-error-light">{{ item.error }}</span>
                             </p>
 
                             <template v-else>
-                                <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <h2 class="text-label-m">{{ item.booking.hotelName || 'Hotel booking' }}</h2>
-                                        <p class="mt-1 text-caption-s text-gray-500">Booking No. {{
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h2 class="break-words text-label-m">{{ item.booking.hotelName || 'Hotel booking' }}</h2>
+                                        <p class="mt-1 break-words text-caption-s text-gray-500">Booking No. {{
                                             item.booking.bookingId
                                         }}</p>
                                     </div>
-                                    <span class="rounded-full px-3 py-1 text-caption-s font-semibold!" :class="isCancelled(item.booking)
+                                    <span class="shrink-0 rounded-full px-3 py-1 text-caption-s font-semibold!" :class="isCancelled(item.booking)
                                         ? 'bg-gray-300 text-gray-500'
                                         : item.booking.status === 'CONFIRMED'
                                             ? 'bg-success-light text-success-dark'
@@ -213,18 +213,18 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                     </span>
                                 </div>
 
-                                <dl class="mt-4 grid grid-cols-2 gap-4 text-body-xs sm:grid-cols-4">
+                                <dl class="mt-4 grid grid-cols-2 gap-3 text-body-xs sm:grid-cols-4 sm:gap-4">
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Check-In</dt>
-                                        <dd>{{ formatDate(item.booking.checkin) }}</dd>
+                                        <dd class="break-words">{{ formatDate(item.booking.checkin) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Check-Out</dt>
-                                        <dd>{{ formatDate(item.booking.checkout) }}</dd>
+                                        <dd class="break-words">{{ formatDate(item.booking.checkout) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Stay</dt>
-                                        <dd>
+                                        <dd class="break-words">
                                             {{ nights(item.booking) }} {{ nights(item.booking) === 1 ? 'night' :
                                                 'nights'
                                             }},
@@ -233,22 +233,22 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Total</dt>
-                                        <dd>{{ item.booking.price !== undefined ? formatPrice(item.booking.price) : '-'
+                                        <dd class="break-words">{{ item.booking.price !== undefined ? formatPrice(item.booking.price) : '-'
                                         }}
                                         </dd>
                                     </div>
                                 </dl>
 
-                                <p v-if="item.booking.roomName" class="mt-3 text-body-xs text-gray-500">
+                                <p v-if="item.booking.roomName" class="mt-3 break-words text-body-xs text-gray-500">
                                     {{ [item.booking.roomName, item.booking.board].filter(Boolean).join(' | ') }}
                                 </p>
 
                                 <template v-if="isCancelled(item.booking)">
                                     <p v-if="item.refund !== undefined || item.fee !== undefined"
-                                        class="mt-3 text-body-xs">
+                                        class="mt-3 flex flex-col gap-1 text-body-xs sm:flex-row sm:gap-4">
                                         <span v-if="item.refund !== undefined">Refund: <b>{{ formatPrice(item.refund)
                                         }}</b></span>
-                                        <span v-if="item.fee !== undefined" class="ml-4">Cancellation fee: <b>{{
+                                        <span v-if="item.fee !== undefined">Cancellation fee: <b>{{
                                             formatPrice(item.fee) }}</b></span>
                                     </p>
                                 </template>
@@ -260,7 +260,7 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                     </p>
 
                                     <button v-if="!item.confirming" type="button"
-                                        class="mt-3 rounded-sm border border-error-light px-5 py-2 text-button-s text-error-light hover:bg-error-light hover:text-white"
+                                        class="mt-3 w-full rounded-sm border border-error-light px-5 py-3 text-button-s sm:w-auto sm:py-2 text-error-light hover:bg-error-light hover:text-white"
                                         @click="item.confirming = true">
                                         Cancel booking
                                     </button>
@@ -272,14 +272,14 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                                 get
                                                 your money back.</span>
                                         </p>
-                                        <div class="mt-2 flex gap-3">
+                                        <div class="mt-3 flex flex-col gap-3 sm:mt-2 sm:flex-row">
                                             <button type="button" :disabled="item.cancelling"
-                                                class="rounded-sm bg-error-light px-5 py-2 text-button-s text-white disabled:opacity-50"
+                                                class="w-full rounded-sm bg-error-light px-5 py-3 text-button-s sm:w-auto sm:py-2 text-white disabled:opacity-50"
                                                 @click="cancel(item)">
                                                 {{ item.cancelling ? 'Cancelling...' : 'Yes, cancel it' }}
                                             </button>
                                             <button type="button" :disabled="item.cancelling"
-                                                class="rounded-sm border border-gray-300 px-5 py-2 text-button-s hover:bg-gray-100"
+                                                class="w-full rounded-sm border border-gray-300 px-5 py-3 text-button-s sm:w-auto sm:py-2 hover:bg-gray-100"
                                                 @click="item.confirming = false">
                                                 Keep booking
                                             </button>
@@ -294,55 +294,55 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
 
                     <h2 v-if="flights.length" class="mt-8 text-label-m">Flight bookings</h2>
                     <ul v-if="flights.length" class="mt-4 space-y-4">
-                        <li v-for="f in flights" :key="f.id" class="rounded-md border border-gray-300 p-4">
+                        <li v-for="f in flights" :key="f.id" class="rounded-md border border-gray-300 p-3 sm:p-4">
                             <p v-if="!f.booking" class="text-body-xs">
                                 <b>Booking {{ f.id }}</b>
                                 <span class="block text-error-light">{{ f.error }}</span>
                             </p>
 
                             <template v-else>
-                                <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <h2 class="text-label-m">{{ f.booking.route || 'Flight booking' }}</h2>
-                                        <p class="mt-1 text-caption-s text-gray-500">Booking No. {{ f.booking.bookingId
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h2 class="break-words text-label-m">{{ f.booking.route || 'Flight booking' }}</h2>
+                                        <p class="mt-1 break-words text-caption-s text-gray-500">Booking No. {{ f.booking.bookingId
                                         }}
                                             <template v-if="f.booking.pnr"> | Airline Reference {{ f.booking.pnr
                                             }}</template>
                                         </p>
                                     </div>
-                                    <span class="rounded-full px-3 py-1 text-caption-s font-semibold!"
+                                    <span class="shrink-0 rounded-full px-3 py-1 text-caption-s font-semibold!"
                                         :class="statusClass(f.booking)">
                                         {{ statusLabel(f.booking) }}
                                     </span>
                                 </div>
 
-                                <dl class="mt-4 grid grid-cols-2 gap-4 text-body-xs sm:grid-cols-4">
+                                <dl class="mt-4 grid grid-cols-2 gap-3 text-body-xs sm:grid-cols-4 sm:gap-4">
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Departure</dt>
-                                        <dd>{{ f.booking.departDate || '-' }}</dd>
+                                        <dd class="break-words">{{ f.booking.departDate || '-' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Return</dt>
-                                        <dd>{{ f.booking.returnDate || 'One way' }}</dd>
+                                        <dd class="break-words">{{ f.booking.returnDate || 'One way' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Passengers</dt>
-                                        <dd>{{ paxText(f.booking) }}</dd>
+                                        <dd class="break-words">{{ paxText(f.booking) }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-caption-s text-gray-500">Total</dt>
-                                        <dd>{{ totalText(f.booking) }}</dd>
+                                        <dd class="break-words">{{ totalText(f.booking) }}</dd>
                                     </div>
                                 </dl>
 
-                                <p v-if="f.booking.segments.length" class="mt-3 text-body-xs text-gray-500">
+                                <p v-if="f.booking.segments.length" class="mt-3 break-words text-body-xs text-gray-500">
                                     {{ segmentsText(f.booking) }}
                                 </p>
 
                                 <template v-if="flightCancelled(f.booking)">
-                                    <p v-if="f.result" class="mt-3 text-body-xs">
+                                    <p v-if="f.result" class="mt-3 flex flex-col gap-1 text-body-xs sm:flex-row sm:gap-4">
                                         <span>Refund: <b>{{ money(f.result.refund, f.result.currency) }}</b></span>
-                                        <span class="ml-4">Cancellation fee: <b>{{ money(f.result.fee,
+                                        <span>Cancellation fee: <b>{{ money(f.result.fee,
                                             f.result.currency) }}</b></span>
                                     </p>
                                 </template>
@@ -356,7 +356,7 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                     <p class="text-body-xs" :class="fareClass(f.booking)">{{ fareText(f.booking) }}</p>
 
                                     <button v-if="!f.confirming" type="button" :disabled="f.quoting"
-                                        class="mt-3 rounded-sm border border-error-light px-5 py-2 text-button-s text-error-light hover:bg-error-light hover:text-white disabled:opacity-50"
+                                        class="mt-3 w-full rounded-sm border border-error-light px-5 py-3 text-button-s sm:w-auto sm:py-2 text-error-light hover:bg-error-light hover:text-white disabled:opacity-50"
                                         @click="startFlightCancel(f)">
                                         {{ cancelBtnText(f) }}
                                     </button>
@@ -365,14 +365,14 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                                         <p class="text-body-xs">
                                             Cancel this booking? <span v-if="f.quote">{{ quoteText(f.quote) }}</span>
                                         </p>
-                                        <div class="mt-2 flex gap-3">
+                                        <div class="mt-3 flex flex-col gap-3 sm:mt-2 sm:flex-row">
                                             <button type="button" :disabled="f.cancelling"
-                                                class="rounded-sm bg-error-light px-5 py-2 text-button-s text-white disabled:opacity-50"
+                                                class="w-full rounded-sm bg-error-light px-5 py-3 text-button-s sm:w-auto sm:py-2 text-white disabled:opacity-50"
                                                 @click="confirmFlightCancel(f)">
                                                 {{ confirmBtnText(f) }}
                                             </button>
                                             <button type="button" :disabled="f.cancelling"
-                                                class="rounded-sm border border-gray-300 px-5 py-2 text-button-s hover:bg-gray-100"
+                                                class="w-full rounded-sm border border-gray-300 px-5 py-3 text-button-s sm:w-auto sm:py-2 hover:bg-gray-100"
                                                 @click="f.confirming = false">
                                                 Keep booking
                                             </button>
@@ -387,5 +387,5 @@ const nights = (b: Booking) => nightsBetween(b.checkin, b.checkout)
                 </template>
             </section>
         </div>
-    </main>
+    </div>
 </template>

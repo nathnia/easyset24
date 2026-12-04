@@ -16,13 +16,13 @@ function notify() {
 
             <div class="relative w-full max-w-160 rounded-md bg-white px-6 py-8 shadow-xl md:px-12 md:py-10">
                 <div class="flex items-start justify-center gap-3">
-                    <div class="text-center">
+                    <div class="text-center max-sm:pt-4">
                         <h2 class="text-h5 font-bold text-[#a30000] md:text-h4">
                             Our Hotel Is Currently Fully Booked !
                         </h2>
                         <p class="mt-2 text-label-m">We Apologize For The Inconvenience .</p>
                     </div>
-                    <NuxtLink to="/favourites" aria-label="Close" class="shrink-0 hover:text-gray-500">
+                    <NuxtLink to="/favourites" aria-label="Close" class="shrink-0 hover:text-gray-500 max-sm:absolute max-sm:right-3 max-sm:top-3">
                         <Icon name="icon-park-outline:close" size="24" />
                     </NuxtLink>
                 </div>

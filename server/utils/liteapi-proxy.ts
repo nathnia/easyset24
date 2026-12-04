@@ -1,7 +1,7 @@
 import type { H3Event } from "h3";
 
 const BASE_URL = "https://api.liteapi.travel/v3.0";
-// prebook + book live on a different host
+
 export const BOOK_URL = "https://book.liteapi.travel/v3.0";
 
 export function pickQuery(

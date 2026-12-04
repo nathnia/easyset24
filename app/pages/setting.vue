@@ -14,7 +14,7 @@ const account = [
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
@@ -58,5 +58,5 @@ const account = [
                 </button>
             </section>
         </div>
-    </main>
+    </div>
 </template>

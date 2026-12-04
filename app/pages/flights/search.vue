@@ -7,7 +7,7 @@ import { flightQueryFromRoute, formatFlightPrice, type FlightCard } from '~/util
 
 useHead({ title: 'Flight Search Result' })
 
-// The search form puts everything in the URL; real offers come from LiteAPI
+
 const route = useRoute()
 const airports = useAirportsStore()
 const flights = useFlightsStore()
@@ -19,10 +19,10 @@ useLazyAsyncData('flights', async () => {
     return true
 }, { server: false, watch: [() => route.fullPath] })
 
-// "Stockholm" if we know the city, else the airport name from the offer
+
 const place = (code: string, fallback: string) => airports.known[code]?.city || fallback || code
 
-// the heart saves a flight in this browser; its link brings the person back to these results
+
 const fav = useFavouritesStore()
 function toggleFav(a: FlightCard) {
     fav.toggleFlight(a, {
@@ -32,16 +32,16 @@ function toggleFav(a: FlightCard) {
     })
 }
 
-// airline logos that failed to load: fall back to the airline code
+
 const logoFailed = reactive<Record<string, boolean>>({})
 
-// ---- filters (frontend only, on the loaded results)
+
 const clockMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 const dep = reactive({ min: 0, max: 24 * 60 })
 const dur = reactive({ min: 0, max: 24 })
 const price = reactive({ min: 0, max: 1 })
 
-// slider limits come from the real results
+
 const durLimit = computed(() => Math.max(1, Math.ceil(Math.max(0, ...cards.value.map((c) => c.out.minutes)) / 60)))
 const priceLimit = computed(() => Math.max(1, Math.ceil(Math.max(0, ...cards.value.map((c) => c.price)))))
 const currency = computed(() => cards.value[0]?.currency || 'USD')
@@ -66,7 +66,7 @@ function resetFilters() {
     selected.airline = []
     selected.stops = 'Any'
 }
-// a new search gives new limits: reset the filters
+
 watch(cards, resetFilters, { immediate: true })
 
 const filtered = computed(() => cards.value.filter((c) => {
@@ -122,7 +122,7 @@ const fill = (m: { min: number; max: number }, max: number) => ({
     width: `${((m.max - m.min) / max) * 100}%`,
 })
 
-// sidebar groups: Stops and Airline are real, the rest stay as before
+
 const showAllAirlines = ref(false)
 const airlineNames = computed(() => [...new Set(cards.value.map((c) => c.airline))].sort())
 const groups = computed(() => [
@@ -137,7 +137,11 @@ const groups = computed(() => [
     ...filterGroups.filter((g) => g.key !== 'airline'),
 ])
 
-// Pagination: the API returns every flight at once, so we page them here
+function onMore(key: string) {
+    if (key === 'airline') showAllAirlines.value = !showAllAirlines.value
+}
+
+
 const PER_PAGE = 10
 const page = ref(1)
 const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)))
@@ -147,7 +151,7 @@ const rangeText = computed(() => {
     const to = Math.min(page.value * PER_PAGE, filtered.value.length)
     return `Showing ${from}-${to} of ${filtered.value.length} flights`
 })
-// 1 ... 4 5 6 ... 12 : first, last, and the pages around the current one
+
 const pageItems = computed<(number | string)[]>(() => {
     const total = totalPages.value
     const keep = new Set([1, total, page.value - 1, page.value, page.value + 1].filter((n) => n >= 1 && n <= total))
@@ -164,7 +168,7 @@ function goTo(p: number) {
     page.value = p
     if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-// a new search or a filter change: start again at page 1
+
 watch(filtered, () => { page.value = 1 })
 
 </script>
@@ -173,73 +177,54 @@ watch(filtered, () => { page.value = 1 })
     <div>
         <SearchForm type="flight" />
 
-        <section class="page-container mt-12 grid gap-8 lg:grid-cols-[300px_1fr]">
-            <aside
-                class="lg:sticky lg:top-24 lg:-mx-3 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:pb-4 lg:scrollbar-thin">
-                <div v-for="s in sliders" :key="s.title" class="mb-10 max-w-66.25">
-                    <p class="text-body-xs">{{ s.title }}</p>
+        <section class="page-container mt-12 flex flex-col gap-8 lg:grid lg:grid-cols-[300px_1fr]">
+            <FilterSidebar :groups="groups" :selected="selected" :heading="false" @more="onMore">
+                <template #top>
+                    <div v-for="s in sliders" :key="s.title" class="mb-10 max-w-66.25">
+                        <p class="text-body-xs">{{ s.title }}</p>
 
-                    <div class="relative mt-4 h-6 max-w-56">
-                        <div
-                            class="pointer-events-none absolute inset-x-2.75 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-gray-400">
-                            <div class="absolute h-full bg-primary-500" :style="fill(s.model, s.max)" />
+                        <div class="relative mt-4 h-6 max-w-56">
+                            <div
+                                class="pointer-events-none absolute inset-x-2.75 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-gray-400">
+                                <div class="absolute h-full bg-primary-500" :style="fill(s.model, s.max)" />
+                            </div>
+                            <input v-model.number="s.model.min" type="range" min="0" :max="s.max" :step="s.step"
+                                aria-label="Minimum" class="range-input range-min"
+                                :style="{ zIndex: s.model.min > s.max / 2 ? 5 : 3 }"
+                                @input="s.model.min = Math.min(s.model.min, s.model.max)" />
+                            <input v-model.number="s.model.max" type="range" min="0" :max="s.max" :step="s.step"
+                                aria-label="Maximum" class="range-input range-max" style="z-index: 4"
+                                @input="s.model.max = Math.max(s.model.max, s.model.min)" />
                         </div>
-                        <input v-model.number="s.model.min" type="range" min="0" :max="s.max" :step="s.step"
-                            aria-label="Minimum" class="range-input range-min"
-                            :style="{ zIndex: s.model.min > s.max / 2 ? 5 : 3 }"
-                            @input="s.model.min = Math.min(s.model.min, s.model.max)" />
-                        <input v-model.number="s.model.max" type="range" min="0" :max="s.max" :step="s.step"
-                            aria-label="Maximum" class="range-input range-max" style="z-index: 4"
-                            @input="s.model.max = Math.max(s.model.max, s.model.min)" />
+
+                        <div class="mt-4 grid grid-cols-2 gap-3">
+                            <span v-for="b in s.boxes()" :key="b.icon"
+                                class="flex items-center justify-between gap-1 rounded-sm border border-gray-300 px-2 py-2 text-body-xs text-gray-400">
+                                {{ b.text }}
+                                <Icon :name="b.icon" size="14" class="shrink-0" />
+                            </span>
+                        </div>
                     </div>
-
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        <span v-for="b in s.boxes()" :key="b.icon"
-                            class="flex items-center justify-between gap-1 rounded-sm border border-gray-300 px-2 py-2 text-body-xs text-gray-400">
-                            {{ b.text }}
-                            <Icon :name="b.icon" size="14" class="shrink-0" />
-                        </span>
+                </template>
+                <template #bottom>
+                    <div class="mt-10 space-y-6">
+                        <label class="flex cursor-pointer items-start gap-4">
+                            <input v-model="aiFilter" type="checkbox" class="filter-check mt-1 h-6! w-6!" />
+                            <span class="text-body-xs">
+                                <b class="text-label-m">Filter With the Help Of AI .</b>
+                                <span class="text-label-xs"> See the results here !</span>
+                            </span>
+                        </label>
+                        <label class="flex cursor-pointer items-start gap-4">
+                            <input v-model="randomFilter" type="checkbox" class="filter-check mt-1 h-6! w-6!" />
+                            <span class="text-body-xs">
+                                <b class="text-label-m">Filter Randomly.</b>
+                                <span class="text-label-xs"> See the results here !</span>
+                            </span>
+                        </label>
                     </div>
-                </div>
-
-                <div v-for="g in groups" :key="g.key" class="mt-8">
-                    <h3 class="text-h6">{{ g.title }}</h3>
-                    <ul class="mt-3 space-y-2">
-                        <li v-for="o in g.options" :key="o">
-                            <label class="flex cursor-pointer items-center gap-2 text-body-xs text-gray-500">
-                                <input v-if="g.type === 'check'" v-model="selected[g.key]" type="checkbox" :value="o"
-                                    class="filter-check" />
-                                <input v-else v-model="selected[g.key]" type="radio" :value="o"
-                                    class="h-4 w-4 accent-primary-500" />
-                                {{ o }}
-                            </label>
-                        </li>
-                    </ul>
-                    <button v-if="g.more" type="button"
-                        class="mt-2 flex items-center gap-1 text-body-xxs text-primary-500"
-                        @click="g.key === 'airline' && (showAllAirlines = !showAllAirlines)">
-                        {{ g.more }}
-                        <Icon name="icon-park-outline:down" size="12" />
-                    </button>
-                </div>
-
-                <div class="mt-10 space-y-6">
-                    <label class="flex cursor-pointer items-start gap-4">
-                        <input v-model="aiFilter" type="checkbox" class="filter-check mt-1 h-6! w-6!" />
-                        <span class="text-body-xs">
-                            <b class="text-label-m">Filter With the Help Of AI .</b>
-                            <span class="text-label-xs"> See the results here !</span>
-                        </span>
-                    </label>
-                    <label class="flex cursor-pointer items-start gap-4">
-                        <input v-model="randomFilter" type="checkbox" class="filter-check mt-1 h-6! w-6!" />
-                        <span class="text-body-xs">
-                            <b class="text-label-m">Filter Randomly.</b>
-                            <span class="text-label-xs"> See the results here !</span>
-                        </span>
-                    </label>
-                </div>
-            </aside>
+                </template>
+            </FilterSidebar>
 
             <div>
                 <p v-if="loading"
@@ -265,7 +250,7 @@ watch(filtered, () => { page.value = 1 })
                 <div v-else class="space-y-12">
                     <article v-for="a in pageCards" :key="a.key"
                         class="flex flex-col gap-4 rounded-md border border-gray-300 bg-white p-2 transition-shadow hover:shadow-lg md:flex-row">
-                        <div class="relative h-72 shrink-0 overflow-hidden rounded-sm bg-gray-300 md:h-auto md:w-62.5">
+                        <div class="relative h-44 shrink-0 overflow-hidden rounded-sm bg-gray-300 md:h-auto md:w-62.5">
                             <img :src="flightImage(a.airline)" :alt="a.airline" loading="lazy"
                                 class="absolute inset-0 h-full w-full object-cover"
                                 @error="onFlightImgError($event, a.airline)" />
@@ -285,12 +270,12 @@ watch(filtered, () => { page.value = 1 })
                             </div>
                         </div>
 
-                        <div class="grid flex-1 content-between gap-x-4 gap-y-5 py-2 pr-2 md:grid-cols-3">
-                            <p class="flex items-center rounded-sm bg-gray-200 px-3 py-3 text-h6">
+                        <div class="grid flex-1 content-between gap-x-4 gap-y-5 py-2 pr-2 grid-cols-3">
+                            <p class="col-span-3 flex items-center rounded-sm bg-gray-200 px-3 py-3 text-h6 md:col-span-1">
                                 From <span class="ml-2 text-primary-500">{{ place(a.out.fromCode, a.out.fromName)
                                     }}</span>
                             </p>
-                            <div class="text-center">
+                            <div class="col-span-3 text-center md:col-span-1">
                                 <svg viewBox="0 0 200 40" class="mx-auto h-6 w-full max-w-48" fill="none"
                                     aria-hidden="true">
                                     <path d="M2 36 Q 100 -14 198 36" stroke="#a6a6a6" stroke-width="1.5"
@@ -299,7 +284,7 @@ watch(filtered, () => { page.value = 1 })
                                 <Icon name="icon-park-outline:airplane" size="16" class="-mt-8 mb-3 text-primary-500" />
                                 <p class="text-body-s">Trip Duration : {{ a.out.duration }}</p>
                             </div>
-                            <p class="flex items-center rounded-sm bg-gray-200 px-3 py-3 text-h6">
+                            <p class="col-span-3 flex items-center rounded-sm bg-gray-200 px-3 py-3 text-h6 md:col-span-1">
                                 To <span class="ml-2 text-primary-500">{{ place(a.out.toCode, a.out.toName) }}</span>
                             </p>
 
@@ -312,28 +297,28 @@ watch(filtered, () => { page.value = 1 })
                                     === 1 ? ' stop' : ' stops') }}</p>
                                 <p class="text-body-s text-primary-400">{{ a.out.stopText }}</p>
                             </div>
-                            <div class="md:text-right">
+                            <div class="text-right">
                                 <p class="text-body-m">{{ a.out.landing }}<sup v-if="a.out.dayChange"
                                         class="ml-1 text-body-xs text-gray-400">+{{ a.out.dayChange }}</sup></p>
                                 <p class="text-body-xs text-primary-400">Landing</p>
                             </div>
 
-                            <p class="flex items-center gap-2 rounded-sm bg-gray-200 px-3 py-2 text-body-xs">
+                            <p class="col-span-3 flex items-center gap-2 rounded-sm bg-gray-200 px-3 py-2 text-body-xs md:col-span-1">
                                 <Icon name="icon-park-outline:take-off" size="16" class="shrink-0" />{{ a.out.fromCode
                                 }} {{ a.out.fromName }}
                             </p>
                             <p
-                                class="flex items-center justify-center gap-3 rounded-sm bg-gray-200 px-3 py-2 text-body-xs">
+                                class="col-span-3 flex items-center justify-center gap-3 rounded-sm bg-gray-200 px-3 py-2 text-body-xs md:col-span-1">
                                 <Icon name="icon-park-outline:time" size="16" class="shrink-0" />{{ a.out.via }}
                             </p>
                             <p
-                                class="flex items-center justify-end gap-2 rounded-sm bg-gray-200 px-3 py-2 text-body-xs">
+                                class="col-span-3 flex items-center justify-end gap-2 rounded-sm bg-gray-200 px-3 py-2 text-body-xs md:col-span-1">
                                 {{ a.out.toCode }} {{ a.out.toName }}
                                 <Icon name="icon-park-outline:landing" size="16" class="shrink-0" />
                             </p>
 
                             <p v-if="a.back"
-                                class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-sm bg-gray-100 px-3 py-2 text-body-xs md:col-span-3">
+                                class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-sm bg-gray-100 px-3 py-2 text-body-xs col-span-3">
                                 <b>Return</b>
                                 <span>{{ a.back.fromCode }} {{ a.back.departure }} to {{ a.back.toCode }} {{
                                     a.back.landing }}<sup v-if="a.back.dayChange" class="ml-1 text-gray-400">+{{
@@ -342,18 +327,18 @@ watch(filtered, () => { page.value = 1 })
                                 <span>{{ a.back.stopText }}</span>
                             </p>
 
-                            <div class="flex items-center justify-between gap-3">
+                            <div class="col-span-3 flex items-center justify-between gap-3 md:col-span-1">
                                 <span class="text-h3 text-success-dark">{{ formatFlightPrice(a.price, a.currency)
                                     }}</span>
                                 <span v-if="a.seats !== null"
                                     class="rounded-sm bg-success-light px-3 py-2 text-body-xs text-success-dark">{{
                                         a.seats }} {{ a.seats === 1 ? 'seat' : 'seats' }} left</span>
                             </div>
-                            <p class="flex items-center justify-center rounded-sm bg-gray-200 px-3 py-2 text-body-xs">{{
+                            <p class="col-span-3 flex items-center justify-center rounded-sm bg-gray-200 px-3 py-2 text-body-xs md:col-span-1">{{
                                 a.baggage }}</p>
                             <NuxtLink
                                 :to="{ path: `/flights/${a.key}`, query: { offer: a.offerId, adults: route.query.adults, children: route.query.children } }"
-                                class="flex items-center justify-center rounded-sm bg-primary-500 py-2 text-button-xl text-white hover:bg-primary-600">
+                                class="col-span-3 flex items-center justify-center rounded-sm bg-primary-500 py-2 text-button-xl text-white hover:bg-primary-600 md:col-span-1">
                                 View Detail
                             </NuxtLink>
                         </div>
@@ -400,33 +385,6 @@ watch(filtered, () => { page.value = 1 })
 </template>
 
 <style scoped>
-.filter-check {
-    appearance: none;
-    -webkit-appearance: none;
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    cursor: pointer;
-    background-color: #fff;
-    border: 1px solid #d9d9d9;
-    border-radius: 4px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 70%;
-    transition: border-color 0.15s;
-}
-
-.filter-check:checked {
-    border-color: #07689f;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2307689f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
-}
-
-.filter-check:focus-visible {
-    outline: 2px solid rgba(7, 104, 159, 0.35);
-    outline-offset: 2px;
-}
-
 .range-input {
     position: absolute;
     inset: 0;

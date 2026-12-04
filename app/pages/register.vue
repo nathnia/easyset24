@@ -28,7 +28,7 @@ function onSubmit() {
 }
 
 const inputClass =
-    'mt-1 w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-body-xs outline-none placeholder:text-gray-400 focus:border-primary-400'
+    'mt-1 w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-body-xs outline-none placeholder:text-gray-400 focus:border-primary-400 max-sm:text-base'
 </script>
 
 <template>
@@ -36,7 +36,7 @@ const inputClass =
         <form @submit.prevent="onSubmit">
             <h1 class="text-h6">Register</h1>
 
-            <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="mt-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <div>
                     <label for="first-name" class="text-body-xs">First Name</label>
                     <input id="first-name" v-model="firstName" type="text" placeholder="EasySet24"
@@ -57,8 +57,8 @@ const inputClass =
             <PasswordField id="confirm-password" v-model="confirmPassword" label="Confirm Password"
                 placeholder="Confirm Password" :error="confirmError" class="mt-3" />
 
-            <label class="mt-3 flex cursor-pointer items-center gap-2 text-body-xxs">
-                <input v-model="agree" type="checkbox" class="h-4 w-4 rounded-sm accent-primary-500" />
+            <label class="mt-3 flex cursor-pointer items-start gap-2 text-body-xxs">
+                <input v-model="agree" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 rounded-sm accent-primary-500" />
                 <span>I agree to all the <NuxtLink to="#" class="text-primary-500 hover:underline">Terms and Privacy
                         Policies</NuxtLink></span>
             </label>

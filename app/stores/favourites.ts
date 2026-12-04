@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import type { FlightCard } from "~/utils/flights";
 
-// Favourites are remembered in this browser only (mock project: no database).
+
 const HOTELS_KEY = "easyset_fav_hotels";
 const FLIGHTS_KEY = "easyset_fav_flights";
 
@@ -37,10 +37,10 @@ export interface FavFlight {
   currency: string;
   fromCity: string;
   toCity: string;
-  fromLine: string; // "FCO Rome Fiumicino"
-  viaLine: string; // "Direct flight" / layover airport
+  fromLine: string; 
+  viaLine: string; 
   toLine: string;
-  link: string; // search page URL, shows live fares
+  link: string; 
 }
 
 function read<T>(key: string): T[] {
@@ -56,7 +56,7 @@ function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // storage full or blocked: favourites just stay in memory
+    
   }
 }
 
@@ -70,7 +70,7 @@ export const useFavouritesStore = defineStore("favourites", {
     loaded: false,
   }),
   actions: {
-    // browser only: called after the app is mounted so SSR and hydration match
+    
     load() {
       if (this.loaded) return;
       this.hotels = read<FavHotel>(HOTELS_KEY);

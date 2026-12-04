@@ -7,7 +7,7 @@ useHead({ title: 'Favourites' })
 const route = useRoute()
 const fav = useFavouritesStore()
 
-// no tab = everything; ?tab=hotels or ?tab=flights shows one list
+
 const tab = computed(() => (route.query.tab === 'hotels' || route.query.tab === 'flights' ? String(route.query.tab) : 'all'))
 const tabs = computed(() => [
     { key: 'all', label: 'All', count: fav.hotels.length + fav.flights.length, to: { path: '/favourites' } },
@@ -20,7 +20,7 @@ const nothingSaved = computed(() => fav.loaded && !showHotels.value && !showFlig
 const tabBase = 'rounded-full border px-6 py-1.5 text-center text-caption-s'
 const tabActive = 'border-primary-500 bg-primary-500 text-white'
 
-// airline logos that failed to load: fall back to the airline code
+
 const logoFailed = reactive<Record<string, boolean>>({})
 </script>
 
@@ -39,18 +39,18 @@ const logoFailed = reactive<Record<string, boolean>>({})
             No favourites yet. Tap the heart on a hotel or a flight to save it here.
         </p>
 
-        <!-- Hotels -->
+        
         <section v-if="showHotels" class="mt-8">
             <h2 v-if="tab === 'all'" class="text-h5 font-bold">Hotels</h2>
             <p v-if="fav.loaded && !fav.hotels.length" class="text-body-s text-gray-500">
                 No favourite hotels yet. Tap the heart on a hotel to save it here.
             </p>
             <div v-else class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <HotelCard v-for="h in fav.hotels" :key="h.id" :hotel="h.card" compact :to="`/hotels/${h.id}`" />
+                <HotelCardCompact v-for="h in fav.hotels" :key="h.id" :hotel="h.card" :to="`/hotels/${h.id}`" />
             </div>
         </section>
 
-        <!-- Flights -->
+        
         <section v-if="showFlights" class="mt-10">
             <h2 v-if="tab === 'all'" class="text-h5 font-bold">Flights</h2>
             <p v-if="fav.loaded && !fav.flights.length" class="text-body-s text-gray-500">

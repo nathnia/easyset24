@@ -230,8 +230,8 @@ onMounted(async () => {
             </NuxtLink>
         </div>
 
-        <section v-else-if="detail" class=" bg-white p-4 md:p-5 xl:p-6">
-            <div class="grid items-stretch gap-x-10 gap-y-8 lg:grid-cols-2 xl:gap-x-24 2xl:gap-x-28">
+        <section v-else-if="detail" class="bg-white p-3 sm:p-4 md:p-5 xl:p-6">
+            <div class="grid items-stretch gap-x-10 gap-y-6 md:gap-y-8 lg:grid-cols-2 xl:gap-x-24 2xl:gap-x-28">
                 <div class="flex h-full min-w-0 flex-col">
                     <h1 class="text-subtitle-l">Information You Need To Pay Attention .</h1>
                     <p class="mt-2 text-body-s">Passengers Are Divided According To Age Categories .</p>
@@ -241,9 +241,10 @@ onMounted(async () => {
                         <img :src="flightImage(photoAirline, 700, 420)" alt="" class="h-full w-full object-cover"
                             @error="onFlightImgError($event, photoAirline, 700, 420)" />
                         <div class="absolute inset-0 bg-linear-to-b from-black/40 via-transparent to-black/70" />
-                        <div class="absolute inset-x-4 top-3 flex items-center justify-between gap-3 text-white">
+                        <div
+                            class="absolute inset-x-4 top-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-white">
                             <span class="text-label-m">{{ stopHeadline }}</span>
-                            <span v-if="flightTime" class="text-body-xs">Flight Duration <b class="text-label-m">{{
+                            <span v-if="flightTime" class="shrink-0 text-body-xs">Flight Duration <b class="text-label-m">{{
                                 flightTime }}</b></span>
                         </div>
                         <div class="absolute inset-x-4 bottom-3 space-y-1 text-white">
@@ -286,7 +287,8 @@ onMounted(async () => {
                             {{ r.n }} {{ r.label }}
                         </li>
                     </ul>
-                    <p class="mt-2 flex items-center justify-between border-y border-gray-300 py-2 text-label-m">
+                    <p
+                        class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-y border-gray-300 py-2 text-label-m">
                         Total ({{ shownCurrency }})
                         <span class="text-h6 text-success-dark">{{ formatFlightPrice(shownPrice, shownCurrency)
                             }}</span>
@@ -312,7 +314,7 @@ onMounted(async () => {
                     </div>
 
                     <fieldset :disabled="!!prebook" class="mt-4 min-w-0 space-y-3 border-0 p-0">
-                        <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             <label>
                                 <span class="mb-1 block text-caption-s">First Name <span
                                         class="text-error-light">*</span></span>
@@ -329,7 +331,7 @@ onMounted(async () => {
                                 <span v-if="err.last" data-error class="mt-1 block text-body-xxs text-error-light">{{
                                     err.last }}</span>
                             </label>
-                            <label>
+                            <label class="col-span-2 sm:col-span-1">
                                 <span class="mb-1 block text-caption-s">Phone Number <span
                                         class="text-error-light">*</span></span>
                                 <span class="flex items-center gap-1" :class="fieldCls('phone')">

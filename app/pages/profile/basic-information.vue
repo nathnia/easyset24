@@ -30,23 +30,23 @@ const accessibilityOptions = ['Not Provided', 'Wheelchair access', 'Visual assis
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-4 lg:py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
             <ProfileSidebar />
 
-            <form class="rounded-lg bg-white p-6 lg:p-8" @submit.prevent>
-                <h1 class="text-h4 text-black">Basic Information</h1>
+            <form class="rounded-lg bg-white p-4 sm:p-6 lg:p-8" @submit.prevent>
+                <h1 class="text-h5 text-black sm:text-h4">Basic Information</h1>
                 <p class="mt-3 text-body-s text-black">
                     Make Sure This Information Matches Your Travel ID, Like Your Passport Or License.
                 </p>
 
-                <div class="mt-12 max-w-sm space-y-12">
+                <div class="mt-8 max-w-sm space-y-8 sm:mt-12 sm:space-y-12">
                     <fieldset>
                         <legend class="text-label-s text-black">Full name</legend>
                         <div class="mt-4 space-y-2">
                             <div v-for="field in nameFields" :key="field.key" class="relative">
                                 <input v-model="form[field.key]" type="text" placeholder=" "
-                                    class="peer h-10 w-full rounded-sm border border-gray-400 bg-white px-2 text-body-s outline-none transition-colors focus:border-primary-500" />
+                                    class="peer h-12 w-full sm:h-10 rounded-sm border border-gray-400 bg-white px-2 text-body-s outline-none transition-colors focus:border-primary-500" />
                                 <span
                                     class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-body-xs text-gray-500 peer-focus:hidden peer-not-placeholder-shown:hidden">
                                     {{ field.label }}
@@ -69,7 +69,7 @@ const accessibilityOptions = ['Not Provided', 'Wheelchair access', 'Visual assis
 
                     <fieldset>
                         <legend class="text-label-s text-black">Date of birth</legend>
-                        <div class="mt-4 grid grid-cols-3 gap-4">
+                        <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
                             <label v-for="field in birthFields" :key="field.key"
                                 class="block rounded-sm border border-gray-400 px-2 py-1 transition-colors focus-within:border-primary-500">
                                 <span class="block text-body-xs text-gray-500">{{ field.label }}</span>
@@ -82,7 +82,7 @@ const accessibilityOptions = ['Not Provided', 'Wheelchair access', 'Visual assis
 
                     <fieldset>
                         <legend class="text-label-s text-black">Gender</legend>
-                        <div class="mt-4 space-y-3">
+                        <div class="mt-4 space-y-4 sm:space-y-3">
                             <label v-for="option in ['Female', 'Male']" :key="option"
                                 class="flex cursor-pointer items-center">
                                 <span class="w-20.5 text-body-xs text-black">{{ option }}</span>
@@ -112,11 +112,11 @@ const accessibilityOptions = ['Not Provided', 'Wheelchair access', 'Visual assis
                     </fieldset>
 
                     <button type="submit"
-                        class="h-10 w-full rounded-sm bg-primary-500 text-button-xl text-white transition-colors hover:bg-primary-600">
+                        class="h-12 w-full rounded-sm bg-primary-500 text-button-xl sm:h-10 text-white transition-colors hover:bg-primary-600">
                         Save
                     </button>
                 </div>
             </form>
         </div>
-    </main>
+    </div>
 </template>

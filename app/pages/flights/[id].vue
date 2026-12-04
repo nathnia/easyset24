@@ -136,10 +136,10 @@ const tabs = computed<{ label: string, value: Direction }[]>(() => [
 
         <div
             class="relative mx-auto w-full max-w-164.5 overflow-hidden rounded-md border-4 border-gray-400 bg-white shadow-xl">
-            <div class="flex h-21.5 items-center justify-between bg-primary-500 px-4 text-white">
-                <h1 class="text-h5">{{ loading ? 'Checking this fare...' : headline }}</h1>
-                <div class="flex items-center gap-4">
-                    <p v-if="leg" class="text-h5">Flight Duration <span class="ml-1">{{ duration }}</span></p>
+            <div class="flex min-h-21.5 items-center justify-between gap-3 bg-primary-500 px-4 py-3 text-white">
+                <h1 class="text-h6 sm:text-h5">{{ loading ? 'Checking this fare...' : headline }}</h1>
+                <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+                    <p v-if="leg" class="text-h6 sm:text-h5"><span class="sm:hidden">Duration</span><span class="hidden sm:inline">Flight Duration</span> <span class="sm:ml-1">{{ duration }}</span></p>
                     <NuxtLink to="/flights/search" aria-label="Close">
                         <Icon name="icon-park-outline:close" size="26" />
                     </NuxtLink>
@@ -176,13 +176,13 @@ const tabs = computed<{ label: string, value: Direction }[]>(() => [
                         class="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-black/90 via-black/60 to-transparent" />
                     <div class="absolute inset-x-0 bottom-0 text-white">
                         <div v-for="f in flights" :key="f.key"
-                            class="flex h-14 items-center justify-between gap-3 border-t border-white/25 px-4">
+                            class="flex min-h-14 items-center justify-between gap-3 border-t border-white/25 px-4 py-2">
                             <p class="truncate text-body-s">{{ f.label }} <b class="text-label-m">{{ f.code }}</b></p>
-                            <p class="flex shrink-0 items-center gap-2 text-h5">
+                            <p class="flex max-w-[60%] shrink-0 items-center gap-2 text-h6 sm:text-h5">
                                 <img v-if="f.logoUrl && !logoFailed[f.key]" :src="f.logoUrl" :alt="f.airline"
-                                    class="h-6 w-6 rounded-full bg-white object-contain"
+                                    class="h-6 w-6 shrink-0 rounded-full bg-white object-contain"
                                     @error="logoFailed[f.key] = true" />
-                                {{ f.airline }}
+                                <span class="truncate">{{ f.airline }}</span>
                             </p>
                         </div>
                     </div>
@@ -191,34 +191,34 @@ const tabs = computed<{ label: string, value: Direction }[]>(() => [
                 <div class="relative h-73.75 px-4" :class="isReturn
                     ? 'bg-[linear-gradient(to_right,#ffffff_51%,#d9d9d9_51%)]'
                     : 'bg-[linear-gradient(to_right,#d9d9d9_49%,#ffffff_49%)]'">
-                    <div class="absolute left-4" :class="trip.from.top">
-                        <p class="text-h2 text-primary-500">{{ trip.from.code }}</p>
-                        <p class="mt-2 text-h6">{{ trip.from.city }}</p>
+                    <div class="absolute left-4 max-w-[32%] sm:max-w-none" :class="trip.from.top">
+                        <p class="text-h3 text-primary-500 sm:text-h2">{{ trip.from.code }}</p>
+                        <p class="mt-2 text-label-m leading-tight sm:text-h6">{{ trip.from.city }}</p>
                         <p class="mt-1 text-body-s">{{ trip.from.time }}</p>
                     </div>
-                    <div class="absolute right-4 text-right" :class="trip.to.top">
-                        <p class="text-h2 text-primary-500">{{ trip.to.code }}</p>
-                        <p class="mt-2 text-h6">{{ trip.to.city }}</p>
+                    <div class="absolute right-4 max-w-[32%] text-right sm:max-w-none" :class="trip.to.top">
+                        <p class="text-h3 text-primary-500 sm:text-h2">{{ trip.to.code }}</p>
+                        <p class="mt-2 text-label-m leading-tight sm:text-h6">{{ trip.to.city }}</p>
                         <p class="mt-1 text-body-s">{{ trip.to.time }}</p>
                     </div>
 
                     <div
-                        class="absolute left-1/2 top-5 flex h-35 w-35 -translate-x-1/2 items-center justify-center rounded-full bg-white">
+                        class="absolute left-1/2 top-5 flex h-28 w-28 -translate-x-1/2 sm:h-35 sm:w-35 items-center justify-center rounded-full bg-white">
                         <span class="absolute inset-2.25 rounded-full border border-dashed border-gray-400" />
                         <span
-                            class="flex h-23 w-23 items-center justify-center rounded-full bg-gray-300 text-h2 text-primary-500"><template
+                            class="flex h-18 w-18 items-center justify-center rounded-full bg-gray-300 text-h4 text-primary-500 sm:h-23 sm:w-23 sm:text-h2"><template
                                 v-if="trip.stopCode">{{ trip.stopCode }}</template>
                             <Icon v-else name="icon-park-outline:airplane" size="36" />
                         </span>
                     </div>
 
                     <div class="absolute inset-x-4 top-44.5 flex items-baseline justify-between">
-                        <p class="text-body-s text-gray-500">Departs <b class="ml-1 text-h3">{{ trip.from.gate }}</b>
+                        <p class="text-body-xs text-gray-500 sm:text-body-s">Departs <b class="ml-1 text-h5 sm:text-h3">{{ trip.from.gate }}</b>
                         </p>
-                        <p class="text-body-m">{{ trip.stopArrive }} <b class="mx-1 text-h6">{{ trip.stopCode ||
+                        <p class="text-center text-body-xs sm:text-body-m">{{ trip.stopArrive }} <b class="mx-1 text-h6">{{ trip.stopCode ||
                             'Non-stop' }}</b> {{
                                     trip.stopDepart }}</p>
-                        <p class="text-body-s text-gray-500">Arrives <b class="ml-1 text-h3">{{ trip.to.gate }}</b></p>
+                        <p class="text-body-xs text-gray-500 sm:text-body-s">Arrives <b class="ml-1 text-h5 sm:text-h3">{{ trip.to.gate }}</b></p>
                     </div>
 
                     <div class="absolute inset-x-0 bottom-5 flex items-center">

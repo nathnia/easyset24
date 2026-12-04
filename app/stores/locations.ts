@@ -8,7 +8,7 @@ export const useLocationsStore = defineStore("locations", {
 
   actions: {
     async fetchCities(countryCode: string) {
-      if (this.country === countryCode && this.cities.length) return; // static data: load once per country
+      if (this.country === countryCode && this.cities.length) return; 
       try {
         const res: any = await $fetch("/api/cities", {
           query: { countryCode },

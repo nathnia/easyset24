@@ -7,7 +7,7 @@ const currencies = ['U.S Dollar', 'Euro', 'British Pound']
 </script>
 
 <template>
-    <main class="bg-background py-8">
+    <div class="bg-background py-8">
         <div class="page-container grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <ProfileSidebar />
 
@@ -70,5 +70,5 @@ const currencies = ['U.S Dollar', 'Euro', 'British Pound']
                 </div>
             </section>
         </div>
-    </main>
+    </div>
 </template>

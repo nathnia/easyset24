@@ -58,7 +58,7 @@ const toggle = (i: number) => {
 
                 <div class="grid gap-4 md:grid-cols-3">
                     <div v-for="c in contacts" :key="c.title"
-                        class="flex items-center gap-6 rounded-md bg-white px-8 py-8 shadow-sm">
+                        class="flex items-center gap-4 rounded-md bg-white px-5 py-6 shadow-sm md:gap-6 md:px-8 md:py-8">
                         <Icon :name="c.icon" size="32" class="shrink-0" />
                         <div class="flex flex-col gap-2">
                             <h2 class="text-label-m">{{ c.title }}</h2>
@@ -89,7 +89,7 @@ const toggle = (i: number) => {
                     <div v-for="(f, i) in faqs" :key="f.q" class="border-b border-gray-200">
                         <button type="button" :id="`faq-btn-${i}`" :aria-expanded="isOpen(i)"
                             :aria-controls="`faq-panel-${i}`"
-                            class="flex w-full items-center justify-between gap-4 px-6 py-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500"
+                            class="flex w-full items-center justify-between gap-4 px-4 py-4 text-left md:px-6 md:py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500"
                             @click="toggle(i)">
                             <span class="text-label-m transition-colors" :class="isOpen(i) ? 'text-gray-500' : ''">{{
                                 f.q }}</span>
@@ -103,7 +103,7 @@ const toggle = (i: number) => {
                             :class="isOpen(i) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
                             <div class="overflow-hidden transition-opacity duration-300 motion-reduce:transition-none"
                                 :class="isOpen(i) ? 'opacity-100' : 'opacity-0'">
-                                <p class="px-10 pb-6 text-body-xs">{{ f.a }}</p>
+                                <p class="px-4 pb-4 text-body-xs md:px-10 md:pb-6">{{ f.a }}</p>
                             </div>
                         </div>
                     </div>

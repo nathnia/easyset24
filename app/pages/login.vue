@@ -30,12 +30,12 @@ function onSubmit() {
 
             <label for="email" class="mt-6 block text-body-xs">Email</label>
             <input id="email" v-model="email" type="email" placeholder="EasySet24@Gmail.Com"
-                class="mt-1 w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-body-xs outline-none placeholder:text-gray-400 focus:border-primary-400" />
+                class="mt-1 w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-body-xs outline-none placeholder:text-gray-400 focus:border-primary-400 max-sm:text-base" />
 
             <PasswordField id="password" v-model="password" label="Password" placeholder="Password" :error="error"
                 class="mt-4" />
 
-            <div class="mt-4 flex items-center justify-between">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <label class="flex cursor-pointer items-center gap-2 text-body-xs">
                     <input v-model="remember" type="checkbox" class="h-4 w-4 rounded-sm accent-primary-500" />
                     Remember Me

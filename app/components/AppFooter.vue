@@ -46,7 +46,7 @@ const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&da
 <template>
     <footer class="bg-background">
         <div v-if="!compact" class="border-b border-gray-200">
-            <div class="page-container flex flex-col justify-between gap-6 py-10 md:flex-row">
+            <div class="page-container flex flex-col justify-between gap-6 py-6 md:flex-row md:py-10">
                 <div>
                     <h2 class="text-h6 text-primary-500">Go Further With The EasySet24 App</h2>
                     <p class="mt-2 max-w-md text-body-xs">
@@ -83,15 +83,15 @@ const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&da
             </div>
         </div>
 
-        <div class="page-container" :class="compact ? 'py-6' : 'py-10'">
-            <div class="grid grid-cols-2 gap-8 md:flex md:justify-between">
+        <div class="page-container" :class="compact ? 'py-6' : 'py-6 md:py-10'">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:flex md:justify-between md:gap-8">
                 <div v-for="col in columns" :key="col.title">
                     <NuxtLink v-if="col.to" :to="col.to"
                         :class="[compact ? 'text-caption-s' : 'text-label-m', 'hover:text-primary-500']">
                         {{ col.title }}
                     </NuxtLink>
                     <h3 v-else :class="compact ? 'text-caption-s' : 'text-label-m'">{{ col.title }}</h3>
-                    <ul :class="compact ? 'mt-2 space-y-2' : 'mt-4 space-y-4'">
+                    <ul :class="compact ? 'mt-2 space-y-2' : 'mt-3 space-y-3 md:mt-4 md:space-y-4'">
                         <li v-for="l in col.links" :key="l.label">
                             <NuxtLink :to="l.to"
                                 :class="[compact ? 'text-subtitle-xs' : 'text-body-s', 'text-gray-500 hover:text-primary-500']">
@@ -103,21 +103,21 @@ const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&da
             </div>
 
             <div
-                :class="compact ? 'mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between' : 'mt-12 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between'">
-                <div class="flex gap-3">
+                :class="compact ? 'mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between' : 'mt-8 flex flex-col gap-6 md:mt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-8'">
+                <div class="flex flex-wrap gap-3">
                     <div v-for="p in payments" :key="p"
                         :class="['flex items-center justify-center rounded-md border border-gray-300 bg-white', compact ? 'h-8 w-15' : 'h-10 w-18']">
                         <Icon :name="p" :size="compact ? '24' : '30'" />
                     </div>
                 </div>
 
-                <div :class="['flex text-primary-500', compact ? 'gap-4' : 'gap-6']">
+                <div :class="['flex flex-wrap text-primary-500', compact ? 'gap-4' : 'gap-5 md:gap-6']">
                     <a v-for="s in socials" :key="s" href="#" :aria-label="s">
                         <Icon :name="`simple-icons:${s}`" :size="compact ? '16' : '20'" />
                     </a>
                 </div>
 
-                <form>
+                <form class="w-full lg:w-auto">
                     <label for="newsletter"
                         :class="['mb-1 block', compact ? 'text-body-xxs' : 'text-caption-s']">Email</label>
                     <div class="flex">
@@ -126,11 +126,11 @@ const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&da
                                 compact ? 'gap-2 px-2 sm:w-52' : 'gap-3 px-3 sm:w-72']">
                             <Icon name="icon-park-outline:mail" :size="compact ? '14' : '18'" class="text-gray-400" />
                             <input id="newsletter" type="email" placeholder="Enter Your Email"
-                                :class="['w-full outline-none placeholder:text-gray-400',
+                                :class="['w-full min-w-0 outline-none placeholder:text-gray-400',
                                     compact ? 'py-1.5 text-body-xxs' : 'py-2.5 text-body-xs']" />
                         </div>
                         <button
-                            :class="['rounded-r-sm bg-primary-500 text-white hover:bg-primary-600',
+                            :class="['shrink-0 rounded-r-sm bg-primary-500 text-white hover:bg-primary-600',
                                 compact ? 'px-3 py-1 text-button-s' : 'px-5 text-button-l']">
                             Subscribe
                         </button>
